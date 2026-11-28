@@ -1,0 +1,19 @@
+/* V19 · Galería táctil y variantes visibles sin cantidades públicas */
+.lq32-gallery-stage{position:relative;min-width:0;touch-action:pan-y;user-select:none}
+.lq32-gallery-stage .lq31-gallery-main{width:100%;user-select:none;-webkit-user-drag:none}
+.lq32-gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:38px;height:38px;background:#fffef6ef;box-shadow:0 3px 14px #5e304333;font-size:28px;color:#8c4057;cursor:pointer;display:grid;place-items:center;line-height:1}
+.lq32-gallery-arrow.prev{left:9px}.lq32-gallery-arrow.next{right:9px}
+.lq32-gallery-counter{position:absolute;right:12px;bottom:10px;background:#4a293cbb;color:#fff;border-radius:20px;padding:3px 9px;font-size:11px}
+.lq32-pickers{display:flex;flex-direction:column;gap:9px;margin:16px 0}
+.lq32-pickers>p{margin:6px 0 0;color:#503d47;font-weight:750;font-size:13px}
+.lq32-color-options{display:flex;flex-wrap:wrap;gap:10px}
+.lq32-swatch{min-width:57px;max-width:100px;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid transparent;padding:6px 5px;background:white;border-radius:12px;color:#3f3f46;cursor:pointer}
+.lq32-swatch span{width:40px;height:40px;border-radius:50%;display:block;border:2px solid #ffffff;outline:1px solid #bca5ad;box-shadow:0 1px 6px #b9a0a855}
+.lq32-swatch small{text-align:center;font-size:11px;white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+.lq32-swatch.active{border-color:#ed6a8c;background:#fff4f6}
+.lq32-size-options{display:flex;flex-wrap:wrap;gap:8px}
+.lq32-size-chip{padding:9px 13px;border:1.5px solid #e1c5cb;background:#fff;border-radius:10px;font-size:13px;font-weight:700;color:#58424c;cursor:pointer;min-height:39px}
+.lq32-size-chip.active{background:#ffedf1;border-color:#e3507d;color:#a52750;box-shadow:0 0 0 1px #e3507d}
+.lq32-variant-status{font-size:12px;color:#6b5660;margin:4px 0 12px}
+.lq32-swatch:focus-visible,.lq32-size-chip:focus-visible,.lq32-gallery-arrow:focus-visible{outline:3px solid #b53767;outline-offset:3px}
+@media(max-width:700px){.lq32-gallery-arrow{height:36px;width:36px}.lq32-swatch{min-width:52px}.lq32-swatch span{height:36px;width:36px}}

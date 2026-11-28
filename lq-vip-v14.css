@@ -1,0 +1,38 @@
+/* LA QUEÑA HOGAR V14 — VIP focused improvements, no core layout rewrites */
+#vipDialog .vip-member-head{display:flex;align-items:center;gap:12px;margin:0 0 16px;justify-content:flex-start}
+#vipDialog .vip-member-mark{display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:19px;background:linear-gradient(140deg,#bd9a70,#d8c3a4);border:1px solid #d3b992;color:#fff;font-weight:850;letter-spacing:.08em;font-size:21px;box-shadow:0 8px 22px rgba(139,92,54,.15)}
+#vipDialog .vip-member-caption{font-size:10px;font-weight:850;color:#99795e;letter-spacing:.18em}
+#vipDialog #lq-vip-welcome{display:none!important}
+#vipDialog #vipPanel{gap:17px!important}
+#vipDialog #vipPanel .vip-card-main{background:linear-gradient(135deg,#fbf2ed,#fff9f8)!important;border:1px solid #eddad1!important;text-align:left!important;padding:20px!important;border-radius:20px!important;box-shadow:none!important}
+#vipDialog #vipPanel .vip-card-main strong{font-size:clamp(21px,4vw,25px)!important;letter-spacing:-.035em}
+#vipDialog .vip-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#vipDialog .vip-quick{display:flex;align-items:center;gap:10px;justify-content:center;border:1px solid #e7d5cd;border-radius:16px;background:white;padding:15px 11px;font-weight:760;font-size:13px;color:#403238;cursor:pointer;min-height:56px;box-shadow:0 5px 15px rgba(79,56,60,.045)}
+#vipDialog .vip-quick svg{width:20px;height:20px;stroke:#ad6981;fill:none;stroke-width:1.9;flex:0 0 auto}
+#vipDialog .vip-quick:hover,#vipDialog .vip-quick:focus-visible{border-color:#bd899b;background:#fff8fa;outline-offset:2px}
+#vipDialog .vip-gift-card{background:#fdfaf6!important;border-color:#e8d9c5!important}
+#vipDialog .vip-gift-heading{display:flex;align-items:center;gap:13px;margin-bottom:7px}
+#vipDialog .vip-gift-heading>svg{width:36px;height:36px;stroke:#a27c55;fill:none;stroke-width:1.6;padding:7px;background:#f5ebe1;border-radius:12px;flex-shrink:0}
+#vipDialog .vip-gift-heading strong{margin:0!important}
+#vipDialog .vip-gift-heading span{display:block;color:#907b6b;font-size:11px;font-weight:520;margin-top:3px}
+#vipDialog #vipGiftAction:disabled{opacity:.62;cursor:not-allowed;box-shadow:none}
+#vipDialog .vip-panel-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+#vipDialog .vip-panel-actions>.btn{width:100%;min-height:43px!important;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.35;font-size:12px!important;padding:10px!important}
+#vipDialog .vip-order-history{padding:16px;border-radius:18px;border:1px solid #e9d8d6;background:#fffdfc;min-width:0}
+#vipDialog .vip-order-history[hidden]{display:none!important}
+#vipDialog .vip-order-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#vipDialog .vip-order-header h4{font-size:17px;margin:0;letter-spacing:-.02em}
+#vipDialog .vip-order-header button{border:0;background:#f8ecee;border-radius:9px;padding:8px;color:#86586b;font-size:12px;font-weight:700;cursor:pointer}
+#vipDialog .vip-order-history>p{font-size:12px;color:#7c6b72;margin:10px 0 13px;line-height:1.5}
+#vipDialog .vip-order-item{background:white;border:1px solid #eee0e1;border-radius:13px;padding:13px;margin-top:10px}
+#vipDialog .vip-order-item strong{font-size:14px;letter-spacing:.01em}
+#vipDialog .vip-order-item p{font-size:12px;line-height:1.5;color:#6f6267;margin:6px 0}
+#vipDialog .vip-order-status{display:block;font-size:11px;color:#7a645e;margin-bottom:6px}
+#vipDialog .vip-order-contact{color:#ad4d71;font-weight:700;font-size:12px}
+#vipDialog .vip-empty-orders{padding:16px;border:1px dashed #ead1d5;border-radius:13px;background:#fff8f8;font-size:12px;line-height:1.5}
+#privacyDialog #vipDelete{display:block;margin-top:13px;width:100%;padding:12px;border-radius:11px;border:1px solid #efdede;color:#a46a77;background:#fffdfd;font-size:12px}
+#privacyDialog #vipDelete[hidden]{display:none!important}
+@media(max-width:600px){#vipDialog .vip-quick-actions{gap:9px}#vipDialog .vip-quick{font-size:12px;min-height:54px;padding:12px 8px}#vipDialog .vip-member-mark{width:54px;height:54px;font-size:19px}#vipDialog .vip-panel-actions{gap:9px!important}#vipDialog .vip-panel-actions>.btn{font-size:11px!important}#vipDialog #vipPanel .vip-card-main{padding:17px!important}}
+@media(max-width:355px){#vipDialog .vip-quick{flex-direction:column;gap:5px}}
+
+#vipPanel[hidden],#vipForm[hidden],#vipOrderHistory[hidden]{display:none!important}

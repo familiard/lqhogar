@@ -1,0 +1,40 @@
+/* LA QUEÑA: PALETA ARENA PRINCIPAL V2 - base y componentes */
+:root{
+ --lq-sand:#C9A782;--lq-sand-soft:#E9D5C0;--lq-sand-pale:#F8F1E8;
+ --lq-pink:#DBA1B6;--lq-pink-pale:#F9EAF0;--lq-ink:#44372E;
+ --lq-paper:#FFFDFB;--lq-border:#DCC9B6;
+ --coral:#C9A782!important;--coral-dark:#A88765!important;
+ --primary:#C9A782!important;--pink:#C9A782!important;
+ --pink2:#E4CEB6!important;--deep:#A88765!important;
+ --beige:#E9D5C0!important;--cream:#F8F1E8!important;
+ --bg:#F8F1E8!important;--paper:#FFFDFB!important;
+ --blush:#F9EAF0!important;--palepink:#F9EAF0!important;
+ --line:#E3D4C6!important;--border:#E3D4C6!important;
+ --ink:#44372E!important;--graphite:#44372E!important;
+ accent-color:#A88765;
+}
+html{background-color:#F8F1E8}
+body{background-color:#F8F1E8;color:#44372E}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #B58E6E;outline-offset:2px}
+input,textarea,select{border-color:#E0CDBA}
+/* Primary actions: arena is unmistakably the main tone, not coral */
+.btn.primary,.btn.coral,.btn-main,.btn-primary,.button-primary,.primary-btn,
+button.primary,button.coral,.btn-main-action,.cta-primary,.btn.cta,
+.btn.add,.btn.save,.btn.publish,.btn-buy,.button.buy,
+[data-variant="primary"], [class~="primary"]:is(button,a),
+.navlink.active,.side-shop.active{
+ background-color:#C9A782!important;
+ border-color:#B49270!important;
+ color:#362A20!important;
+}
+.btn.primary:hover,.btn.coral:hover,.btn-main:hover,.btn-primary:hover,.button-primary:hover,
+button.primary:hover,.btn-buy:hover,.cta-primary:hover{background-color:#B99670!important;color:#2E251E!important}
+/* Secondary accents */
+a:not(.btn):not(.navlink):not(.side-shop),.eyebrow,.badge-sale,.accent-text{color:#8B5A6F}
+:where(.card,.product-card,.panel,.box,.tile){border-color:#E6D8CC}
+@media(max-width:640px){img,video{max-width:100%}}
+
+.header{background:#FFFDFB!important}
+.hero{background-color:#F0DFCF!important}
+.btn.coral,.coral.btn{background:#C9A782!important;color:#33281E!important}
+/* Preserve accessible black text against sand */

@@ -1,0 +1,26 @@
+/*
+  X-Content-Type-Options: nosniff
+
+/
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/*.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/*.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/integracion/*
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/*.css
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/sw-hogar.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/lq-public-config.js
+  Cache-Control: no-store

@@ -1,0 +1,11 @@
+LA QUEÑA HOGAR · Netlify
+Descomprimí el ZIP y arrastrá a Deploys de tu sitio la carpeta descomprimida que contiene index.html.
+La vitrina muestra 15 fichas identificadas con foto y botón de consulta por WhatsApp.
+El resto del inventario y los importes históricos están en el ZIP privado de Control.
+
+Catálogo compartido
+Configurá el nuevo Supabase con los valores públicos del proyecto en lq-public-config.js.
+Cuando el proyecto esté configurado, la tienda lee la publicación de Hogar en lq_web_publications
+y envía los pedidos a la función la-quena-pedidos. Importá primero los artículos en Control,
+confirmá sus precios y cantidades y publicá el catálogo. Las altas, ediciones y bajas se reflejan
+cuando se publica desde Control. La vitrina del ZIP queda disponible mientras no se configure Supabase.

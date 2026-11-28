@@ -1,0 +1,253 @@
+:root {
+  --hogar-ink: #252723;
+  --hogar-muted: #585b57;
+  --hogar-sand: #f4ece0;
+  --hogar-page: #fbf9f5;
+  --hogar-line: #ded7cb;
+  --hogar-gold: #7b5828;
+  --hogar-green: #235745;
+  --hogar-blue: #254e73;
+  --hogar-rose: #793f54;
+  --hogar-shadow: 0 8px 24px rgb(54 41 21 / 7%);
+}
+
+body {
+  color: var(--hogar-ink);
+  background: var(--hogar-page);
+}
+:focus-visible {
+  outline: 3px solid var(--hogar-blue);
+  outline-offset: 3px;
+}
+.header { border-bottom: 1px solid var(--hogar-line); }
+.header .nav a { color: var(--hogar-ink) !important; }
+.header .nav a:hover { color: var(--hogar-blue) !important; }
+.header .vip-link {
+  background: #f4e6ed !important;
+  color: var(--hogar-rose) !important;
+  border: 1px solid #dec4d1 !important;
+}
+.header .cart-trigger {
+  background: #f4ece0 !important;
+  color: var(--hogar-ink) !important;
+}
+.lq-trust {
+  background: var(--hogar-sand) !important;
+  color: var(--hogar-ink) !important;
+  border: 1px solid var(--hogar-line);
+  border-top: 0;
+}
+.lq-trust small { color: var(--hogar-muted) !important; }
+.lq-trust .lq-trust-icon { color: var(--hogar-gold) !important; }
+
+#banner {
+  grid-template-columns: 0.87fr 1.13fr !important;
+  background: var(--hogar-sand) !important;
+  border-color: var(--hogar-line) !important;
+  border-radius: 24px !important;
+  margin: clamp(16px,3vw,40px) 0 20px !important;
+  box-shadow: var(--hogar-shadow) !important;
+}
+#banner > div:first-child {
+  padding: clamp(24px,5vw,76px) !important;
+}
+#banner .kicker {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  font-size: .75rem !important;
+  color: var(--hogar-gold) !important;
+  letter-spacing: .13em;
+  font-weight: 780 !important;
+}
+#banner h1 {
+  color: var(--hogar-ink) !important;
+  font-family: Georgia, Cambria, serif;
+  font-size: clamp(2.65rem,5.1vw,5.3rem) !important;
+  font-weight: 500 !important;
+  line-height: .99 !important;
+  letter-spacing: -.06em !important;
+  text-wrap: balance;
+  margin: 16px 0 !important;
+}
+#banner p {
+  color: var(--hogar-muted) !important;
+  font-size: clamp(1rem,1.4vw,1.18rem) !important;
+  text-wrap: pretty;
+  margin-bottom: 23px !important;
+}
+#banner .hero-media {
+  height: auto !important;
+  min-height: clamp(315px,32vw,495px) !important;
+  position: relative;
+  max-height: none !important;
+  background: #d8cbbb !important;
+}
+#banner .hero-media img,
+#banner .hero-media video {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-position: 54% 53%;
+}
+#banner .hero-media [hidden] { display: none !important; }
+#banner .btn.coral {
+  background: var(--hogar-ink) !important;
+  border-color: var(--hogar-ink) !important;
+  color: #fff !important;
+  min-height: 48px !important;
+}
+#banner .btn.coral:hover { background: #3c4037 !important; }
+
+.section-row h2, .how h2 {
+  color: var(--hogar-ink) !important;
+  font-size: clamp(1.3rem,2.5vw,2rem) !important;
+}
+.section-row .text-button {
+  color: var(--hogar-blue) !important;
+  font-size: .83rem !important;
+}
+#categorias .chips {
+  grid-template-columns: repeat(auto-fit,minmax(138px,1fr)) !important;
+  gap: 10px !important;
+  align-items: stretch;
+  padding: 0 0 12px !important;
+}
+#categorias .chip {
+  --chip-tone: #7b5828;
+  --chip-surface: #f4ece0;
+  height: 100%;
+  max-width: none !important;
+  min-height: 116px !important;
+  padding: 13px 8px 10px !important;
+  border: 1px solid var(--hogar-line) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+#categorias .chip:is([data-category="Cocina"], [data-category="Organización del hogar"], [data-category="Limpieza"]) {
+  --chip-tone: #235745;
+  --chip-surface: #e6f0e9;
+}
+#categorias .chip:is([data-category="Baño"], [data-category="Electrodomésticos"], [data-category="Electrónica y accesorios tecnológicos"]) {
+  --chip-tone: #254e73;
+  --chip-surface: #e9f0f7;
+}
+#categorias .chip:is([data-category="Decoración"], [data-category="Accesorios"], [data-category="Textil para el hogar"]) {
+  --chip-tone: #793f54;
+  --chip-surface: #f5e8ee;
+}
+#categorias .chip:is(.active,:hover) {
+  border-color: var(--chip-tone) !important;
+  background: var(--chip-surface) !important;
+}
+#categorias .chip .lq-category-icon,
+#categorias .chip .lq-category-cover {
+  width: 46px !important;
+  height: 46px !important;
+  padding: 9px !important;
+  border: 1px solid transparent !important;
+  background: var(--chip-surface) !important;
+  box-shadow: none !important;
+}
+#categorias .chip .lq-category-cover { padding: 2px !important; }
+#categorias .chip .lq-category-icon svg {
+  color: var(--chip-tone) !important;
+  width: 23px !important;
+  height: 23px !important;
+}
+#categorias .chip .lq-category-title {
+  color: var(--hogar-ink) !important;
+  font-size: .79rem !important;
+  overflow-wrap: anywhere;
+  max-width: none !important;
+}
+
+#productos #resultCount { color: var(--hogar-muted); }
+#productos .search {
+  border-color: var(--hogar-line) !important;
+  box-shadow: var(--hogar-shadow);
+}
+#productos .search:focus-within { border-color: var(--hogar-blue) !important; }
+#productos .search svg { color: var(--hogar-blue) !important; }
+#productos #search { font-size: 1rem !important; }
+#productos #sort { border-color: var(--hogar-line) !important; color: var(--hogar-ink); }
+#productos .lq20-active-filter { color: var(--hogar-blue); }
+#productos .lq20-active-filter button {
+  background: #e9f0f7;
+  color: var(--hogar-blue);
+  border-color: #bbcadb;
+}
+#productos .product {
+  border-color: var(--hogar-line) !important;
+  box-shadow: var(--hogar-shadow) !important;
+}
+#productos .product .photo {
+  aspect-ratio: 5 / 4 !important;
+  object-fit: contain !important;
+  background: #f0eee9 !important;
+}
+#productos .product-body { padding: 15px !important; gap: 8px !important; }
+#productos .product h3 { font-size: 1rem !important; color: var(--hogar-ink) !important; }
+#productos .product p { color: var(--hogar-muted) !important; font-size: .83rem !important; }
+#productos .product[data-inquiry] .price { font-size: .91rem !important; }
+#productos .price { color: var(--hogar-ink) !important; }
+#productos .lq31-card-badges span { background: var(--hogar-sand) !important; color: #664b24 !important; }
+#productos .product-buttons { grid-template-columns: minmax(0,1fr) !important; }
+#productos .product-buttons .btn {
+  min-height: 44px !important;
+  font-size: .84rem !important;
+}
+#productos .more {
+  color: var(--hogar-ink) !important;
+  background: #fff !important;
+  border-color: var(--hogar-line) !important;
+}
+#productos .add, #detail .hogar-consulta {
+  background: var(--hogar-ink) !important;
+  color: #fff !important;
+  border-color: var(--hogar-ink) !important;
+}
+#productos .product[data-inquiry] .add, #detail .hogar-consulta {
+  background: var(--hogar-green) !important;
+  border-color: var(--hogar-green) !important;
+}
+#productos .product[data-inquiry] .add:hover, #detail .hogar-consulta:hover { background: #1a4537 !important; }
+#lq-show-all {
+  color: var(--hogar-blue) !important;
+  border-color: #bbcadb !important;
+  background: #e9f0f7 !important;
+}
+#ofertas #offerNotice {
+  background: #f5e8ee !important;
+  color: var(--hogar-rose) !important;
+}
+.how-grid article { border-color: var(--hogar-line) !important; }
+#contacto { background: var(--hogar-sand) !important; color: var(--hogar-ink) !important; }
+#contacto p { color: var(--hogar-muted) !important; }
+#contacto a { color: var(--hogar-blue) !important; }
+
+@media (max-width: 840px) {
+  #banner { grid-template-columns: 1fr !important; }
+  #banner .hero-media { min-height: clamp(210px,47vw,380px) !important; }
+  #categorias .chips { grid-template-columns: repeat(auto-fit,minmax(110px,1fr)) !important; }
+}
+@media (max-width: 600px) {
+  #banner { border-radius: 17px !important; }
+  #banner h1 { font-size: clamp(2.5rem,10vw,3.7rem) !important; }
+  #categorias .chips { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 6px !important; }
+  #categorias .chip { min-height: 101px !important; padding: 8px 4px !important; }
+  #categorias .chip .lq-category-title { font-size: .7rem !important; }
+  #productos .product-body { padding: 10px !important; }
+  #productos .product h3 { font-size: .89rem !important; }
+  #productos .product-buttons .btn { font-size: .74rem !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #productos .product { transition: none !important; }
+  #productos .product:hover { transform: none !important; }
+}

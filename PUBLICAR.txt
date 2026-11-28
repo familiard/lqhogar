@@ -1,9 +1,5 @@
-LA QUEÑA HOGAR · GitHub y Netlify
+LA QUEÑA HOGAR · Portada arena y dorado
 
-Descomprimí el ZIP. Subí todos los archivos y carpetas de su interior a la rama main del repositorio familiard/laquenahogar. index.html, _headers y assets/ deben quedar en la raíz.
+Para publicar desde GitHub, descomprimí el ZIP. Subí su contenido a main en familiard/laquenahogar. index.html, _headers y assets/ deben quedar directamente en la raíz. Si Netlify está vinculado a main, el commit iniciará un despliegue. El directorio de publicación sigue siendo . y el comando de compilación queda vacío.
 
-Si el proyecto de Netlify está vinculado al repositorio y a main, el commit iniciará un despliegue. Para esta versión estática usá directorio de publicación . y dejá vacío el comando de compilación.
-
-El catálogo local muestra 298 fichas con fotos del Excel y consultas por WhatsApp. En las 23 fichas con identidad pendiente se muestra un rótulo genérico y el código original. Los precios de venta y el stock quedan a consultar.
-
-La integración central sigue disponible mediante lq-public-config.js. Cuando se configure Supabase, la tienda mostrará el catálogo publicado desde Control. Los cambios en el catálogo central y los pedidos necesitan esa conexión.
+La vitrina local incluye 298 fichas con consultas por WhatsApp. Las fotos y el catálogo se conservan. La imagen de portada es ambiental e ilustrativa. Cuando se configure Supabase, la publicación de Control conserva prioridad para el catálogo y los contenidos de portada.

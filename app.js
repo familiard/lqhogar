@@ -77,6 +77,7 @@ function renderProducts(){
  for(const p of show){
    const v=variantsFor(p),multi=v.length>1,available=v.some(t=>t.stock===null||t.stock>0);if(!available)continue;
    const card=document.createElement('article');card.className='product';
+   if (p.inquiryOnly) card.dataset.inquiry = 'true';
    card.innerHTML=`<img class="photo" loading="lazy"><div class="product-body"><h3></h3><p></p><div class="price">${priceLabel(p)}</div><div class="lq31-card-badges"></div><div class="product-buttons"><button type="button" class="btn subtle more">Ver fotos y detalles</button><button type="button" class="btn coral add">${p.inquiryOnly?ico('whatsapp-brand'):ico('shopping-bag')} ${p.inquiryOnly?'Consultar por WhatsApp':multi?'Elegir variante':'Agregar'}</button></div></div>`;
    card.querySelector('img').src=p.img;card.querySelector('img').alt=p.name;card.querySelector('h3').textContent=p.name;card.querySelector('p').textContent=p.desc;
    const badges=card.querySelector('.lq31-card-badges');
@@ -108,7 +109,7 @@ function detail(id){
  if (p.inquiryOnly) {
    const button = document.createElement('button');
    button.type = 'button';
-   button.className = 'btn coral wide';
+   button.className = 'btn coral wide hogar-consulta';
    button.textContent = 'Consultar por WhatsApp';
    button.onclick = () => consult(p);
    const code = document.createElement('p');

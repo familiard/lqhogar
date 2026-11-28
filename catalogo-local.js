@@ -15,13 +15,13 @@ export const contenidoLocal = {
  business_id:'hogar',
  version_publicada:1,
  tienda:{ nombre:'LA QUEÑA HOGAR', moneda:'ARS', idioma:'es-AR', whatsapp:'5492975811017', alias:'tiendalaquena', email:null, redes:[] },
- tema:{principal:'#FF5C7A', secundario:'#F5E9DD', fondo:'#FFFFFF', texto:'#3F3F46', acento:'#B08B44', tipografia:'system-ui'},
+ tema:{principal:'#252723', secundario:'#f4ece0', fondo:'#FFFFFF', texto:'#252723', acento:'#8b672e', tipografia:'system-ui'},
  secciones:[
   {id:'banner', visible:true, orden:5}, {id:'categorias',visible:true,orden:10},
   {id:'productos',visible:true,orden:30}, {id:'ofertas',visible:true,orden:40},
   {id:'como-comprar',visible:true,orden:50}, {id:'contacto',visible:true,orden:60}
  ],
- textos:{hero_titulo:'Detalles que hacen la diferencia.', hero_subtitulo:'Artículos prácticos y lindos para tu casa.', ofertas_vacias:'Cuando haya promociones activas, las encontrarás aquí. No hay ofertas anunciadas por el momento.'},
- medios:{logo:'assets/logo-mark.webp', banner:'assets/banner-home.webp', banner_tipo:'imagen', banner_video:null, banners:[], flyers:[], videos:[]},
+ textos:{hero_titulo:'Tu casa, todos los días.', hero_subtitulo:'Artículos para cocinar, ordenar y disfrutar tu hogar.', ofertas_vacias:'Cuando haya promociones activas, las encontrarás aquí. No hay ofertas anunciadas por el momento.'},
+ medios:{logo:'assets/logo-mark.webp', banner:'assets/portada-hogar.webp', banner_tipo:'imagen', banner_video:null, banners:[], flyers:[], videos:[]},
  ofertas:[], vip:{habilitado:true, descuentos_activos:false, referidos_activos:false, cupos_activos:false}
 };

@@ -134,7 +134,7 @@ export function aplicarContenidoPublico(c){
   const hero=document.querySelector('#banner');
   const img=hero?.querySelector('.hero-media img');
   const video=hero?.querySelector('.hero-media video');
-  const imageSource=safeUrl(c.medios?.banner)||'assets/banner-home.webp';
+  const imageSource=safeUrl(c.medios?.banner)||contenidoLocal.medios.banner;
   const videoSource=safeUrl(c.medios?.banner_video);
   const useVideo=c.medios?.banner_tipo==='video' && !!videoSource;
   if(img){img.src=imageSource;img.hidden=useVideo;}

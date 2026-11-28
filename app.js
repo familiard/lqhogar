@@ -79,7 +79,13 @@ function renderProducts(){
    const card=document.createElement('article');card.className='product';
    card.innerHTML=`<img class="photo" loading="lazy"><div class="product-body"><h3></h3><p></p><div class="price">${priceLabel(p)}</div><div class="lq31-card-badges"></div><div class="product-buttons"><button type="button" class="btn subtle more">Ver fotos y detalles</button><button type="button" class="btn coral add">${p.inquiryOnly?ico('whatsapp-brand'):ico('shopping-bag')} ${p.inquiryOnly?'Consultar por WhatsApp':multi?'Elegir variante':'Agregar'}</button></div></div>`;
    card.querySelector('img').src=p.img;card.querySelector('img').alt=p.name;card.querySelector('h3').textContent=p.name;card.querySelector('p').textContent=p.desc;
-   const badges=card.querySelector('.lq31-card-badges');if(multi){const b=document.createElement('span');b.textContent=v.length+' variantes';badges.append(b)}
+   const badges=card.querySelector('.lq31-card-badges');
+   if (p.inquiryOnly) {
+     const code = document.createElement('span');
+     code.textContent = p.id;
+     badges.append(code);
+   }
+   if(multi){const b=document.createElement('span');b.textContent=v.length+' variantes';badges.append(b)}
    if(p.gallery?.length){const b=document.createElement('span');b.textContent='+'+p.gallery.length+' fotos';badges.append(b)}
    card.querySelector('img').onclick=()=>detail(p.id);card.querySelector('img').style.cursor='pointer';card.querySelector('h3').onclick=()=>detail(p.id);card.querySelector('h3').style.cursor='pointer';card.querySelector('.more').onclick=()=>detail(p.id);
    const addButton=card.querySelector('.add');addButton.disabled=!available;addButton.onclick=()=>p.inquiryOnly?consult(p):multi?detail(p.id):add(p.id,v[0].id);
@@ -105,7 +111,9 @@ function detail(id){
    button.className = 'btn coral wide';
    button.textContent = 'Consultar por WhatsApp';
    button.onclick = () => consult(p);
-   info.append(button);
+   const code = document.createElement('p');
+   code.textContent = 'Código ' + p.id;
+   info.append(code,button);
    wrap.append(gallery,info);d.append(wrap);open('detail');
    return;
  }

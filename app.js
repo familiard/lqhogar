@@ -3,8 +3,9 @@ let {products,categories,contenido,updatedAt}=await cargarTienda();
 
 const $=id=>document.getElementById(id), $all=s=>[...document.querySelectorAll(s)];
 const normalizeSearch = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR');
+const catalogPrice = new Intl.NumberFormat('es-AR', {style:'currency',currency:'ARS'});
 const priceLabel = product => product.inquiryOnly
-  ? (product.price == null ? 'Precio y stock a consultar' : fmt(product.price) + ' · Stock a consultar')
+  ? (product.price == null ? 'Precio y stock a consultar' : catalogPrice.format(product.price) + ' · Stock a consultar')
   : fmt(product.price);
 function consult(product) {
   const phone = String(contenido.tienda.whatsapp || '').replace(/\D/g, '');

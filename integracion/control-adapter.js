@@ -1,5 +1,6 @@
 import { inventarioPublico } from '../inventario-publico.js';
 import { contenidoLocal } from '../catalogo-local.js';
+import { loadCatalog } from './catalogo-hogar.js';
 
 const literal = (v,max=180) => typeof v==='string' ? v.slice(0,max) : '';
 const col = v => typeof v==='string' && /^#[\da-fA-F]{6}$/.test(v) ? v : null;
@@ -29,6 +30,19 @@ function catalogoParaConsultas() {
 
 // La publicación de Control es la fuente del catálogo cuando Supabase está configurado.
 export async function cargarTienda(){
+  const config = window.LQ_PUBLIC_CONFIG || {};
+  if (config.sharedCatalog === true) {
+    try {
+      const {products, revision} = await loadCatalog(config);
+      const categories = [...new Set(products.map(product => product.category))]
+        .map(category => [category, category, iconFor(category)]);
+      window.LQCatalogLoadError = null;
+      return {products, categories, contenido: contenidoLocal, updatedAt: revision || 'empty'};
+    } catch {
+      window.LQCatalogLoadError = 'El catálogo no está disponible en este momento.';
+      return {products: [], categories: [], contenido: contenidoLocal, updatedAt: null};
+    }
+  }
   try {
     if(!window.LQPublished || typeof window.LQPublished.get !== 'function') throw Error('Lector LQPublished ausente');
     if (window.LQPublished.configured === false) return catalogoParaConsultas();

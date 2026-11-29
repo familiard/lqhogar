@@ -3,7 +3,9 @@ let {products,categories,contenido,updatedAt}=await cargarTienda();
 
 const $=id=>document.getElementById(id), $all=s=>[...document.querySelectorAll(s)];
 const normalizeSearch = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR');
-const priceLabel = product => product.inquiryOnly ? 'Precio y stock a consultar' : fmt(product.price);
+const priceLabel = product => product.inquiryOnly
+  ? (product.price == null ? 'Precio y stock a consultar' : fmt(product.price) + ' · Stock a consultar')
+  : fmt(product.price);
 function consult(product) {
   const phone = String(contenido.tienda.whatsapp || '').replace(/\D/g, '');
   if (!/^\d{10,15}$/.test(phone)) {
@@ -54,11 +56,11 @@ $('search').oninput=e=>{search=normalizeSearch(e.target.value.trim());if(search)
 $('sort').onchange=e=>{sort=e.target.value;renderProducts()};
 function renderProducts(){
  $all('.chip').forEach(b=>b.classList.toggle('active',b.dataset.category===cat));
- let show=products.filter(p=>variantsFor(p).some(v=>v.stock===null||v.stock>0)&&(!cat||normCategory(p.category)===normCategory(cat))&&(!search||normalizeSearch(`${p.name} ${p.desc} ${p.id} ${p.category}`).includes(search)));
+ let show=products.filter(p=>variantsFor(p).some(v=>v.stock===null||v.stock>0)&&(!cat||normCategory(p.category)===normCategory(cat))&&(!search||normalizeSearch(`${p.name} ${p.desc} ${p.id} ${(p.aliases || []).join(' ')} ${p.category}`).includes(search)));
  if (sort === 'az') show.sort((a,b)=>a.name.localeCompare(b.name,'es-AR'));
  else show.sort((a,b)=>{
-   if (a.inquiryOnly !== b.inquiryOnly) return Number(!!a.inquiryOnly) - Number(!!b.inquiryOnly);
-   if (a.inquiryOnly) return a.name.localeCompare(b.name,'es-AR');
+   if ((a.price == null) !== (b.price == null)) return a.price == null ? 1 : -1;
+   if (a.price == null) return a.name.localeCompare(b.name,'es-AR');
    return sort === 'desc' ? b.price-a.price : a.price-b.price;
  });
  const label=categories.find(c=>c[0]===cat)?.[1]||cat;

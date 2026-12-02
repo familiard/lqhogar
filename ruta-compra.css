@@ -1,0 +1,16 @@
+/* Ruta de compra de La Queña Hogar */
+#openCart{min-height:44px;gap:.35rem}
+#openCart .lq-cart-label{font-size:.8rem;font-weight:800}
+#checkout .progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-bottom:1rem}
+#checkout .progress span{padding:.45rem .2rem;text-align:center;font-size:.79rem}
+#cart .lq-cart-continue{margin-top:.5rem}
+#cart .qty button,#checkout .backnext .btn,#checkout .wide,#cart .wide{min-height:44px}
+#checkout .backnext{display:flex;align-items:stretch;flex-wrap:wrap;gap:.65rem;margin-top:1rem}
+#checkout .backnext .btn{flex:1 1 9rem}
+#checkout .step[hidden],#checkout [hidden]{display:none!important}
+#checkout #finishNote{display:block;margin:.6rem 0}
+#checkout #orderSummary p{margin:.35rem 0;padding:.45rem .55rem;border-bottom:1px solid #e9ddd7;overflow-wrap:anywhere}
+#cart :focus-visible,#checkout :focus-visible{outline:3px solid #6d3353;outline-offset:3px}
+@media(max-width:430px){#openCart .lq-cart-label{display:none}#checkout .backnext .btn{flex-basis:100%}}
+#productos .product-buttons .btn.add { min-height:44px !important; }
+#cartInquiryNote { margin:.55rem 0 .85rem; }

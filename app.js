@@ -2,6 +2,7 @@ import { cargarTienda, aplicarContenidoPublico } from './integracion/control-ada
 let {products,categories,contenido,updatedAt}=await cargarTienda();
 
 const $=id=>document.getElementById(id), $all=s=>[...document.querySelectorAll(s)];
+const centralOrdersEnabled = window.LQ_PUBLIC_CONFIG?.ordersEnabled === true && typeof window.lqSubmitOrder === 'function';
 const normalizeSearch = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR');
 const catalogPrice = new Intl.NumberFormat('es-AR', {style:'currency',currency:'ARS'});
 const priceLabel = product => product.inquiryOnly
@@ -166,12 +167,32 @@ function renderCart(){
  }
  if(!cart.length){const empty=document.createElement('p');empty.textContent='Tu carrito está vacío.';box.append(empty)}$('total').textContent=fmt(total);$('buy').disabled=!cart.length;return total;
 }
-function step(n){for(let i=1;i<=3;i++){$('step'+i).hidden=i!==n;$('stepLabel'+i).classList.toggle('active',i===n)}}
-$('buy').onclick=()=>{if(!cart.length)return;$('send').dataset.registered='no';refCode='';close('cart');step(1);open('checkout')};
+function step(n){
+ for(let i=1;i<=3;i++){
+  const active=i===n, label=$('stepLabel'+i);
+  $('step'+i).hidden=!active;
+  label.classList.toggle('active',active);
+  if(active)label.setAttribute('aria-current','step');
+  else label.removeAttribute('aria-current');
+ }
+ if($('checkout').open){
+  $('checkout').scrollTop=0;
+  $('step'+n).querySelector('h3').focus({preventScroll:true});
+ }
+}
+$('continueShopping').onclick=()=>{close('cart');goTo('productos');$('search').focus({preventScroll:true})};
+$('backToCart').onclick=()=>{close('checkout');open('cart');$('buy').focus()};
+$('buy').onclick=()=>{if(!cart.length)return;$('send').dataset.registered='no';refCode='';close('cart');open('checkout');step(1)};
 $('delivery').onchange=()=>{const isDelivery=$('delivery').value==='Entrega a coordinar';$('addressWrap').hidden=!isDelivery;$('address').required=isDelivery;$('pickup').hidden=$('delivery').value!=='Retiro coordinado'};
+$('form').addEventListener('submit',event=>{event.preventDefault();$('next1').click()});
 $('next1').onclick=()=>{const fields=[$('name'),$('phone'),$('delivery'),$('consent')];if($('address').required)fields.push($('address'));for(const field of fields)if(!field.reportValidity())return;const total=cart.reduce((n,x)=>n+products.find(p=>p.id===x.id).price*x.qty,0);$('orderSummary').replaceChildren();for(const x of cart){const p=products.find(p=>p.id===x.id);const line=document.createElement('p');line.textContent=`${p.name} · ${cartVariant(x,p)?.label||'Variante por confirmar'} × ${x.qty} — ${fmt(p.price*x.qty)}`;$('orderSummary').append(line)}$('payTotal').textContent=fmt(total);step(2)};
 $('back1').onclick=()=>step(1);
-function syncPayment(){ $('payAliasBox').hidden=$('payLater').checked; }
+$('lqPaymentChoice').hidden=!centralOrdersEnabled;
+$('lqPaymentHint').hidden=centralOrdersEnabled;
+if(!centralOrdersEnabled)$('payLater').checked=true;
+function syncPayment(){
+ $('payAliasBox').hidden=!centralOrdersEnabled||$('payLater').checked;
+}
 $('payNow').onchange=syncPayment; $('payLater').onchange=syncPayment; syncPayment();
 async function copyAlias(){const val=contenido.tienda.alias||'';if(!val){notify('Alias pendiente de configurar: consultá al negocio antes de transferir.');return;}let success=false;try{await navigator.clipboard.writeText(val);success=true}catch{}if(!success){const tmp=document.createElement('textarea');tmp.value=val;tmp.style.position='fixed';tmp.style.opacity='0';document.body.append(tmp);tmp.select();try{success=document.execCommand('copy')}catch{}tmp.remove()}if(!success){const r=document.createRange();r.selectNodeContents($('alias'));const s=window.getSelection();s.removeAllRanges();s.addRange(r)}$('copyStatus').textContent=success?'¡Alias copiado!':'Seleccioná el alias para copiarlo';notify(success?'Alias copiado':'Seleccioná y copiá el alias')}
 $('copyAlias').onclick=copyAlias;
@@ -180,12 +201,14 @@ $('next2').onclick=()=>{
  $('code').textContent=refCode;
  const total=cart.reduce((n,x)=>n+products.find(p=>p.id===x.id).price*x.qty,0);
  const items=cart.map(x=>{const p=products.find(p=>p.id===x.id);return `• ${p.name} (${cartVariant(x,p)?.label||'Variante por confirmar'}) x${x.qty}: ${fmt(p.price*x.qty)}`}).join('\n');
- const payingNow=$('payNow').checked;
- $('finishTitle').textContent=payingNow?'Enviar comprobante':'Confirmar pedido';
- $('finishInstructions').textContent=payingNow?'Abrí WhatsApp y adjuntá el comprobante de tu transferencia.':'Abrí WhatsApp y presioná Enviar para solicitar el pedido. Hasta entonces no llega al negocio.';
- $('finishNote').textContent=payingNow?'El pago se verifica manualmente al recibir tu comprobante.':'El pago al recibir y la entrega están sujetos a coordinación y confirmación manual.';
- const msg=`Hola, LA QUEÑA HOGAR. Quiero realizar este pedido.\nCódigo de referencia: ${refCode}\n\n${items}\nTotal de productos: ${fmt(total)}\nForma de pago: ${payingNow?'Transferencia ahora':'Pagar al recibir (a coordinar)'}\n\nNombre: ${$('name').value.trim()}\nTeléfono: ${$('phone').value.trim()}\nModalidad: ${$('delivery').value}\nDomicilio: ${$('address').required?$('address').value.trim():'No corresponde'}\n\n${payingNow?'Adjuntaré el comprobante de transferencia en este chat.':'Solicito coordinar la forma de pago al recibir.'}`;
- $('send').href='https://wa.me/'+(contenido.tienda.whatsapp||'5492975811017')+'?text='+encodeURIComponent(msg);
+ const payingNow=centralOrdersEnabled&&$('payNow').checked;
+ const phone=String(contenido.tienda.whatsapp||'5492975811017').replace(/\D/g,'');
+ if(!centralOrdersEnabled&&!/^\d{10,15}$/.test(phone)){notify('El WhatsApp de la tienda está pendiente de configurar.');return;}
+ $('finishTitle').textContent=centralOrdersEnabled?'Confirmá tu pedido':'Enviá tu pedido por WhatsApp';
+ $('finishInstructions').textContent=centralOrdersEnabled?'Presioná Confirmar pedido para que llegue a la tienda.':'Abrí WhatsApp y presioná Enviar para que tu pedido llegue a la tienda.';
+ $('finishNote').textContent='La tienda confirma el precio final, la disponibilidad y la entrega.';
+ const msg=`Hola, LA QUEÑA HOGAR. Quiero realizar este pedido.\nCódigo de referencia: ${refCode}\n\n${items}\nTotal de productos: ${fmt(total)}\nForma de pago: ${payingNow?'Transferencia':centralOrdersEnabled?'Pagar al recibir':'A coordinar con la tienda'}\n\nNombre: ${$('name').value.trim()}\nTeléfono: ${$('phone').value.trim()}\nModalidad: ${$('delivery').value}\nDomicilio: ${$('address').required?$('address').value.trim():'No corresponde'}\n\n${payingNow?'Adjuntaré el comprobante de transferencia en este chat.':'¿Me confirman disponibilidad y forma de pago?'}`;
+ if(!centralOrdersEnabled)$('send').href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
  step(3);
 };
 $('back2').onclick=()=>step(2);
@@ -282,6 +305,7 @@ aplicarContenidoPublico(contenido);
 
 
 let submittingOrder = false;
+if(centralOrdersEnabled){
 $('send').removeAttribute('target');
 $('send').textContent = 'Confirmar pedido';
 $('send').addEventListener('click', async ev => {
@@ -314,6 +338,7 @@ $('send').addEventListener('click', async ev => {
     $('send').removeAttribute('aria-disabled');
   }
 });
+}
 
 
 

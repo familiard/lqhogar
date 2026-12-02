@@ -12,3 +12,5 @@
 #checkout #orderSummary p{margin:.35rem 0;padding:.45rem .55rem;border-bottom:1px solid #e9ddd7;overflow-wrap:anywhere}
 #cart :focus-visible,#checkout :focus-visible{outline:3px solid #6d3353;outline-offset:3px}
 @media(max-width:430px){#openCart .lq-cart-label{display:none}#checkout .backnext .btn{flex-basis:100%}}
+#productos .product-buttons .btn.add { min-height:44px !important; }
+#cartInquiryNote { margin:.55rem 0 .85rem; }

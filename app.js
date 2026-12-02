@@ -25,11 +25,35 @@ function variantsFor(p){const raw=Array.isArray(p.variantes)?p.variantes:[];retu
 function firstVariant(p){return variantsFor(p)[0];}
 function cartVariant(item,p){return variantsFor(p).find(v=>v.id===String(item.variantId||''))||(variantsFor(p).length===1?firstVariant(p):null);}
 function qtyFor(id,variantId){return cart.filter(i=>i.id===id&&i.variantId===variantId).reduce((n,i)=>n+i.qty,0);}
-function canAdd(p,v,qty=1){return !!p&&!p.inquiryOnly&&!!v&&(!Number.isFinite(v.stock)||v.stock===null||qtyFor(p.id,v.id)+qty<=v.stock);}
+function canAdd(p,v,qty=1){return !!p&&!!v&&(p.inquiryOnly||v.stock===null||qtyFor(p.id,v.id)+qty<=v.stock);}
 const key='laquena-hogar-carrito-v2', vipKey='laquena-hogar-vip-local-v1';
-let cart=[];try{const stored=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(stored))cart=stored.filter(x=>products.some(p=>p.id===x.id&&!p.inquiryOnly)&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<=99).map(x=>{const p=products.find(p=>p.id===x.id),v=cartVariant(x,p);return v?{id:p.id,variantId:v.id,variantLabel:v.label,qty:x.qty}:null}).filter(Boolean)}catch{};
+let cart=[];try{const stored=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(stored))cart=stored.filter(x=>x&&Number.isInteger(x.qty)&&x.qty>0&&x.qty<=99).map(x=>{const p=products.find(p=>p.id===x.id),v=p&&cartVariant(x,p);return v?{id:p.id,variantId:v.id,variantLabel:v.label,qty:x.qty}:null}).filter(Boolean)}catch{};
 let cat='',search='',sort='asc',refCode='',showAllProducts=false;
 function save(){try{localStorage.setItem(key,JSON.stringify(cart))}catch{}renderCart()}
+function cartSummary(){
+ const lines=[];
+ let subtotal=0, hasInquiry=false, missingPrice=false;
+ for(const item of cart){
+  const product=products.find(p=>p.id===item.id);
+  const variant=product&&cartVariant(item,product);
+  if(!variant)continue;
+  const hasPrice=product.price!=null&&Number.isFinite(Number(product.price))&&Number(product.price)>=0;
+  const amount=hasPrice?Number(product.price)*item.qty:null;
+  if(amount!==null)subtotal+=amount;
+  hasInquiry ||= Boolean(product.inquiryOnly);
+  missingPrice ||= !hasPrice;
+  const detail=product.inquiryOnly?'Código '+product.id:variant.label;
+  const price=amount===null?'Precio a consultar':fmt(amount);
+  lines.push({item,product,variant,price,text:product.name+' · '+detail+' × '+item.qty+' — '+price});
+ }
+ const reference=hasInquiry||missingPrice;
+ const label=missingPrice?'Subtotal de artículos con precio':reference?'Subtotal de referencia':'Subtotal de productos';
+ const total=lines.length&&lines.every(line=>line.price==='Precio a consultar')?'A consultar':fmt(subtotal);
+ return {lines,reference,label,total};
+}
+function usesCentralCheckout(summary=cartSummary()){
+ return centralOrdersEnabled&&summary.lines.length>0&&!summary.reference;
+}
 function notify(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
 function open(id){if(!$(id).open)$(id).showModal()}
 function close(id){if($(id).open)$(id).close()}
@@ -79,10 +103,10 @@ function renderProducts(){
  const fullCount=show.length,gridCols=window.matchMedia('(max-width:700px)').matches?2:4,maxPreview=gridCols*3,preview=!cat&&!search&&!showAllProducts;
  show=preview?show.slice(0,maxPreview):show;$('lq-show-all').hidden=!preview||fullCount<=maxPreview;$('grid').replaceChildren();
  for(const p of show){
-   const v=variantsFor(p),multi=v.length>1,available=v.some(t=>t.stock===null||t.stock>0);if(!available)continue;
+   const v=variantsFor(p),multi=v.length>1,available=p.inquiryOnly||v.some(t=>t.stock===null||t.stock>0);if(!available)continue;
    const card=document.createElement('article');card.className='product';
    if (p.inquiryOnly) card.dataset.inquiry = 'true';
-   card.innerHTML=`<img class="photo" loading="lazy"><div class="product-body"><h3></h3><p></p><div class="price">${priceLabel(p)}</div><div class="lq31-card-badges"></div><div class="product-buttons"><button type="button" class="btn subtle more">Ver fotos y detalles</button><button type="button" class="btn coral add">${p.inquiryOnly?ico('whatsapp-brand'):ico('shopping-bag')} ${p.inquiryOnly?'Consultar por WhatsApp':multi?'Elegir variante':'Agregar'}</button></div></div>`;
+   card.innerHTML=`<img class="photo" loading="lazy"><div class="product-body"><h3></h3><p></p><div class="price">${priceLabel(p)}</div><div class="lq31-card-badges"></div><div class="product-buttons"><button type="button" class="btn coral add">${ico('shopping-bag')} ${multi?'Elegir variante':'Agregar al carrito'}</button><button type="button" class="btn subtle more">Ver fotos y detalles</button></div></div>`;
    card.querySelector('img').src=p.img;card.querySelector('img').alt=p.name;card.querySelector('h3').textContent=p.name;card.querySelector('p').textContent=p.desc;
    const badges=card.querySelector('.lq31-card-badges');
    if (p.inquiryOnly) {
@@ -93,7 +117,7 @@ function renderProducts(){
    if(multi){const b=document.createElement('span');b.textContent=v.length+' variantes';badges.append(b)}
    if(p.gallery?.length){const b=document.createElement('span');b.textContent='+'+p.gallery.length+' fotos';badges.append(b)}
    card.querySelector('img').onclick=()=>detail(p.id);card.querySelector('img').style.cursor='pointer';card.querySelector('h3').onclick=()=>detail(p.id);card.querySelector('h3').style.cursor='pointer';card.querySelector('.more').onclick=()=>detail(p.id);
-   const addButton=card.querySelector('.add');addButton.disabled=!available;addButton.onclick=()=>p.inquiryOnly?consult(p):multi?detail(p.id):add(p.id,v[0].id);
+   const addButton=card.querySelector('.add');addButton.disabled=!available;addButton.onclick=()=>multi?detail(p.id):add(p.id,v[0].id);
    $('grid').append(card);
  }
 }
@@ -111,18 +135,16 @@ function detail(id){
  let touchX=0,touchY=0;stage.addEventListener('touchstart',e=>{touchX=e.changedTouches[0]?.clientX||0;touchY=e.changedTouches[0]?.clientY||0},{passive:true});stage.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(!t)return;const dx=t.clientX-touchX,dy=t.clientY-touchY;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2){showPhoto(photoIndex+(dx<0?1:-1));updateCounter()}},{passive:true});}
  const info=document.createElement('div');info.className='lq31-detail-info';const name=document.createElement('h2');name.textContent=p.name;const description=document.createElement('p');description.textContent=p.desc||'';const price=document.createElement('div');price.className='price';price.textContent=priceLabel(p);info.append(name,description,price);
  if (p.inquiryOnly) {
-   const button = document.createElement('button');
-   button.type = 'button';
-   button.className = 'btn coral wide hogar-consulta';
-   button.textContent = 'Consultar por WhatsApp';
-   button.onclick = () => consult(p);
    const code = document.createElement('p');
    code.textContent = 'Código ' + p.id;
-   info.append(code,button);
-   wrap.append(gallery,info);d.append(wrap);open('detail');
-   return;
+   const consultButton = document.createElement('button');
+   consultButton.type = 'button';
+   consultButton.className = 'btn subtle hogar-consulta';
+   consultButton.textContent = 'Consultar este producto por WhatsApp';
+   consultButton.onclick = () => consult(p);
+   info.append(code,consultButton);
  }
- const available=vs.filter(v=>v.stock===null||v.stock>0);const picker=document.createElement('div');picker.className='lq32-pickers';let selectedVariant=null,chosenColor='',chosenSize='';
+ const available=vs.filter(v=>p.inquiryOnly||v.stock===null||v.stock>0);const picker=document.createElement('div');picker.className='lq32-pickers';let selectedVariant=null,chosenColor='',chosenSize='';
  const pickValue=v=>v.colorHex?((v.colorName||v.label)+'|'+v.colorHex):'';
  const getSize=v=>v.size||(!v.colorHex?v.label:'');
  const colors=[...new Map(available.filter(v=>v.colorHex).map(v=>[pickValue(v),{name:v.colorName||v.label,hex:v.colorHex,key:pickValue(v)}])).values()];
@@ -142,6 +164,12 @@ function detail(id){
  for(const name of sizes){const b=document.createElement('button');b.type='button';b.className='lq32-size-chip';b.dataset.key=name;b.textContent=name;b.onclick=()=>{chosenSize=name;if(!chosenColor){const matches=available.filter(v=>getSize(v)===name);if(matches.length===1&&matches[0].colorHex)chosenColor=pickValue(matches[0])}refreshSelection()};sizeBox.append(b)}
  for(const v of remaining){const b=document.createElement('button');b.type='button';b.className='lq32-size-chip';b.dataset.key=v.id;b.textContent=v.label;b.onclick=()=>{chosenSize='';chosenColor='';selectedVariant=v;addBtn.disabled=false;selectedLabel.textContent='Seleccionado: '+v.label;for(const el of othersBox.children)el.classList.toggle('active',el===b)};othersBox.append(b)}
  if(available.length===1){const v=available[0];chosenColor=v.colorHex?pickValue(v):'';chosenSize=getSize(v);selectedVariant=v;}
+ if(p.inquiryOnly&&available.length===1){
+  info.append(addBtn);
+  addBtn.onclick=()=>{if(add(p.id,available[0].id))close('detail')};
+  wrap.append(gallery,info);d.append(wrap);open('detail');
+  return;
+ }
  info.append(picker,selectedLabel,addBtn);refreshSelection();
  addBtn.onclick=()=>{if(selectedVariant&&add(p.id,selectedVariant.id))close('detail')};
  wrap.append(gallery,info);d.append(wrap);open('detail');
@@ -150,7 +178,7 @@ function add(id,variantId){
  const p=products.find(p=>p.id===id);if(!p)return false;const v=variantsFor(p).find(v=>v.id===String(variantId||''));if(!v){detail(id);return false}
  if(!canAdd(p,v)){notify('No hay suficiente stock de '+v.label);return false}
  const existing=cart.find(x=>x.id===id&&x.variantId===v.id);if(existing){if(existing.qty>=99){notify('Cantidad máxima: 99');return false}existing.qty++}
- else cart.push({id,variantId:v.id,variantLabel:v.label,qty:1});save();notify(p.name+' · '+v.label+' agregado');return true;
+ else cart.push({id,variantId:v.id,variantLabel:v.label,qty:1});save();notify(p.name+' · agregado al carrito');return true;
 }
 function change(id,variantId,delta){
  const x=cart.find(c=>c.id===id&&c.variantId===variantId);if(!x)return;const p=products.find(p=>p.id===id),v=p?cartVariant(x,p):null;
@@ -159,13 +187,17 @@ function change(id,variantId,delta){
 }
 function renderCart(){
  const count=cart.reduce((a,x)=>a+x.qty,0);$('count').textContent=count;
- const box=$('cartItems');box.replaceChildren();let total=0;
- for(const x of cart){const p=products.find(p=>p.id===x.id);if(!p)continue;const v=cartVariant(x,p);if(!v)continue;total+=p.price*x.qty;
-  const row=document.createElement('div');row.className='cart-line';row.innerHTML=`<img alt=""><div><strong></strong><div class="lq31-cart-variant"></div><div class="price">${fmt(p.price*x.qty)}</div><div class="qty"><button aria-label="Quitar una unidad" class="minus">−</button><span>${x.qty}</span><button aria-label="Agregar una unidad" class="plus">+</button><button aria-label="Eliminar producto" class="remove">${ico('x')}</button></div></div>`;
-  row.querySelector('img').src=v.image||p.img;row.querySelector('strong').textContent=p.name;row.querySelector('.lq31-cart-variant').textContent='Variante: '+v.label;
+ const box=$('cartItems');box.replaceChildren();const summary=cartSummary();
+ for(const {item:x,product:p,variant:v,price} of summary.lines){
+  const row=document.createElement('div');row.className='cart-line';row.innerHTML=`<img alt=""><div><strong></strong><div class="lq31-cart-variant"></div><div class="price">${price}</div><div class="qty"><button aria-label="Quitar una unidad" class="minus">−</button><span>${x.qty}</span><button aria-label="Agregar una unidad" class="plus">+</button><button aria-label="Eliminar producto" class="remove">${ico('x')}</button></div></div>`;
+  row.querySelector('img').src=v.image||p.img;row.querySelector('strong').textContent=p.name;row.querySelector('.lq31-cart-variant').textContent=p.inquiryOnly?'Código '+p.id+' · Stock a confirmar':'Variante: '+v.label;
   row.querySelector('.minus').onclick=()=>change(p.id,v.id,-1);row.querySelector('.plus').onclick=()=>change(p.id,v.id,1);row.querySelector('.remove').onclick=()=>{if(confirm('¿Eliminar esta variante del carrito?')){cart=cart.filter(c=>c!==x);save()}};box.append(row);
  }
- if(!cart.length){const empty=document.createElement('p');empty.textContent='Tu carrito está vacío.';box.append(empty)}$('total').textContent=fmt(total);$('buy').disabled=!cart.length;return total;
+ if(!summary.lines.length){const empty=document.createElement('p');empty.textContent='Tu carrito está vacío.';box.append(empty)}
+ $('cartTotalLabel').textContent=summary.label;
+ $('total').textContent=summary.total;
+ $('cartInquiryNote').hidden=!summary.reference;
+ $('buy').disabled=!summary.lines.length;
 }
 function step(n){
  for(let i=1;i<=3;i++){
@@ -182,16 +214,29 @@ function step(n){
 }
 $('continueShopping').onclick=()=>{close('cart');goTo('productos');$('search').focus({preventScroll:true})};
 $('backToCart').onclick=()=>{close('checkout');open('cart');$('buy').focus()};
-$('buy').onclick=()=>{if(!cart.length)return;$('send').dataset.registered='no';refCode='';close('cart');open('checkout');step(1)};
+$('buy').onclick=()=>{if(!cartSummary().lines.length)return;$('send').dataset.registered='no';refCode='';syncPayment();close('cart');open('checkout');step(1)};
 $('delivery').onchange=()=>{const isDelivery=$('delivery').value==='Entrega a coordinar';$('addressWrap').hidden=!isDelivery;$('address').required=isDelivery;$('pickup').hidden=$('delivery').value!=='Retiro coordinado'};
 $('form').addEventListener('submit',event=>{event.preventDefault();$('next1').click()});
-$('next1').onclick=()=>{const fields=[$('name'),$('phone'),$('delivery'),$('consent')];if($('address').required)fields.push($('address'));for(const field of fields)if(!field.reportValidity())return;const total=cart.reduce((n,x)=>n+products.find(p=>p.id===x.id).price*x.qty,0);$('orderSummary').replaceChildren();for(const x of cart){const p=products.find(p=>p.id===x.id);const line=document.createElement('p');line.textContent=`${p.name} · ${cartVariant(x,p)?.label||'Variante por confirmar'} × ${x.qty} — ${fmt(p.price*x.qty)}`;$('orderSummary').append(line)}$('payTotal').textContent=fmt(total);step(2)};
+$('next1').onclick=()=>{
+ const fields=[$('name'),$('phone'),$('delivery'),$('consent')];
+ if($('address').required)fields.push($('address'));
+ for(const field of fields)if(!field.reportValidity())return;
+ const summary=cartSummary();
+ if(!summary.lines.length)return;
+ $('orderSummary').replaceChildren();
+ for(const {text} of summary.lines){
+  const line=document.createElement('p');line.textContent=text;$('orderSummary').append(line);
+ }
+ $('payTotalLabel').textContent=summary.label;
+ $('payTotal').textContent=summary.total;
+ step(2);
+};
 $('back1').onclick=()=>step(1);
-$('lqPaymentChoice').hidden=!centralOrdersEnabled;
-$('lqPaymentHint').hidden=centralOrdersEnabled;
-if(!centralOrdersEnabled)$('payLater').checked=true;
 function syncPayment(){
- $('payAliasBox').hidden=!centralOrdersEnabled||$('payLater').checked;
+ const central=usesCentralCheckout();
+ $('lqPaymentChoice').hidden=!central;
+ $('lqPaymentHint').hidden=central;
+ $('payAliasBox').hidden=!central||$('payLater').checked;
 }
 $('payNow').onchange=syncPayment; $('payLater').onchange=syncPayment; syncPayment();
 async function copyAlias(){const val=contenido.tienda.alias||'';if(!val){notify('Alias pendiente de configurar: consultá al negocio antes de transferir.');return;}let success=false;try{await navigator.clipboard.writeText(val);success=true}catch{}if(!success){const tmp=document.createElement('textarea');tmp.value=val;tmp.style.position='fixed';tmp.style.opacity='0';document.body.append(tmp);tmp.select();try{success=document.execCommand('copy')}catch{}tmp.remove()}if(!success){const r=document.createRange();r.selectNodeContents($('alias'));const s=window.getSelection();s.removeAllRanges();s.addRange(r)}$('copyStatus').textContent=success?'¡Alias copiado!':'Seleccioná el alias para copiarlo';notify(success?'Alias copiado':'Seleccioná y copiá el alias')}
@@ -199,16 +244,26 @@ $('copyAlias').onclick=copyAlias;
 $('next2').onclick=()=>{
  if(!refCode){const a=new Uint32Array(1);crypto.getRandomValues(a);refCode='HOGAR'+String(a[0]%1e8).padStart(8,'0')}
  $('code').textContent=refCode;
- const total=cart.reduce((n,x)=>n+products.find(p=>p.id===x.id).price*x.qty,0);
- const items=cart.map(x=>{const p=products.find(p=>p.id===x.id);return `• ${p.name} (${cartVariant(x,p)?.label||'Variante por confirmar'}) x${x.qty}: ${fmt(p.price*x.qty)}`}).join('\n');
- const payingNow=centralOrdersEnabled&&$('payNow').checked;
+ const summary=cartSummary();
+ if(!summary.lines.length)return;
+ const central=usesCentralCheckout(summary);
+ const items=summary.lines.map(line=>'• '+line.text).join('\n');
+ const payingNow=central&&$('payNow').checked;
  const phone=String(contenido.tienda.whatsapp||'5492975811017').replace(/\D/g,'');
- if(!centralOrdersEnabled&&!/^\d{10,15}$/.test(phone)){notify('El WhatsApp de la tienda está pendiente de configurar.');return;}
- $('finishTitle').textContent=centralOrdersEnabled?'Confirmá tu pedido':'Enviá tu pedido por WhatsApp';
- $('finishInstructions').textContent=centralOrdersEnabled?'Presioná Confirmar pedido para que llegue a la tienda.':'Abrí WhatsApp y presioná Enviar para que tu pedido llegue a la tienda.';
+ if(!central&&!/^\d{10,15}$/.test(phone)){notify('El WhatsApp de la tienda está pendiente de configurar.');return;}
+ $('finishTitle').textContent=central?'Confirmá tu pedido':'Enviá tu pedido por WhatsApp';
+ $('finishInstructions').textContent=central?'Presioná Confirmar pedido para que llegue a la tienda.':'Abrí WhatsApp y presioná Enviar para que tu pedido llegue a la tienda.';
  $('finishNote').textContent='La tienda confirma el precio final, la disponibilidad y la entrega.';
- const msg=`Hola, LA QUEÑA HOGAR. Quiero realizar este pedido.\nCódigo de referencia: ${refCode}\n\n${items}\nTotal de productos: ${fmt(total)}\nForma de pago: ${payingNow?'Transferencia':centralOrdersEnabled?'Pagar al recibir':'A coordinar con la tienda'}\n\nNombre: ${$('name').value.trim()}\nTeléfono: ${$('phone').value.trim()}\nModalidad: ${$('delivery').value}\nDomicilio: ${$('address').required?$('address').value.trim():'No corresponde'}\n\n${payingNow?'Adjuntaré el comprobante de transferencia en este chat.':'¿Me confirman disponibilidad y forma de pago?'}`;
- if(!centralOrdersEnabled)$('send').href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+ const msg=`Hola, LA QUEÑA HOGAR. Quiero realizar este pedido.\nCódigo de referencia: ${refCode}\n\n${items}\n${summary.label}: ${summary.total}\nForma de pago: ${payingNow?'Transferencia':central?'Pagar al recibir':'A coordinar con la tienda'}\n\nNombre: ${$('name').value.trim()}\nTeléfono: ${$('phone').value.trim()}\nModalidad: ${$('delivery').value}\nDomicilio: ${$('address').required?$('address').value.trim():'No corresponde'}\n\n${payingNow?'Adjuntaré el comprobante de transferencia en este chat.':'¿Me confirman disponibilidad y forma de pago?'}`;
+ const send=$('send');
+ send.textContent=central?'Confirmar pedido':'Abrir WhatsApp';
+ if(central){
+  send.href='#checkout';
+  send.removeAttribute('target');
+ }else{
+  send.href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
+  send.target='_blank';
+ }
  step(3);
 };
 $('back2').onclick=()=>step(2);
@@ -305,10 +360,8 @@ aplicarContenidoPublico(contenido);
 
 
 let submittingOrder = false;
-if(centralOrdersEnabled){
-$('send').removeAttribute('target');
-$('send').textContent = 'Confirmar pedido';
 $('send').addEventListener('click', async ev => {
+  if(!usesCentralCheckout())return;
   ev.preventDefault();
   if (submittingOrder || $('send').dataset.registered === 'yes') return;
   if (!cart.length) { notify('El carrito está vacío'); return; }
@@ -338,7 +391,6 @@ $('send').addEventListener('click', async ev => {
     $('send').removeAttribute('aria-disabled');
   }
 });
-}
 
 
 
@@ -419,7 +471,7 @@ async function refreshPublished(){
    products=newer.products;categories=newer.categories;
    Object.assign(contenido,newer.contenido);updatedAt=newer.updatedAt;
    if(cat&&!categories.some(c=>c[0]===cat))cat='';
-   cart=cart.filter(item=>products.some(p=>p.id===item.id&&!p.inquiryOnly));
+   cart=cart.filter(item=>products.some(p=>p.id===item.id&&cartVariant(item,p)));
    drawCategoryChips();drawMenusAndOffers();renderProducts();save();
    aplicarContenidoPublico(contenido);syncVipGift();
  }catch(e){console.warn('Hogar: reintento de actualización pendiente',e.message)}

@@ -14,3 +14,27 @@
 @media(max-width:430px){#openCart .lq-cart-label{display:none}#checkout .backnext .btn{flex-basis:100%}}
 #productos .product-buttons .btn.add { min-height:44px !important; }
 #cartInquiryNote { margin:.55rem 0 .85rem; }
+
+#checkout .lq-order-choices {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.55rem;
+  margin:1rem 0;
+}
+#checkout .lq-order-choices label {
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+  min-height:46px;
+  border:1px solid #dbcbd1;
+  padding:.55rem .6rem;
+  border-radius:.65rem;
+}
+#checkout .lq-order-choices label:has(:checked) {
+  border-color:#934867;
+  background:#f9ecf0;
+}
+#checkout .lq-order-choices input { accent-color:#934867; flex:0 0 auto; }
+#checkout .lq-receipt-payment {margin:.8rem 0}
+#checkout .lq-receipt-payment .btn,#checkout #back2 {margin-top:.65rem}
+@media(max-width:360px){#checkout .lq-order-choices{grid-template-columns:1fr}}

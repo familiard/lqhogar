@@ -1,8 +1,9 @@
 import { cargarTienda, aplicarContenidoPublico } from './integracion/control-adapter.js';
+import {clearOrderRequest, hogarOrderAmount, hogarWhatsApp, registerHogarOrder} from './integracion/pedido-hogar.js';
 let {products,categories,contenido,updatedAt}=await cargarTienda();
 
 const $=id=>document.getElementById(id), $all=s=>[...document.querySelectorAll(s)];
-const centralOrdersEnabled = window.LQ_PUBLIC_CONFIG?.ordersEnabled === true && typeof window.lqSubmitOrder === 'function';
+const hogarPayment = Object.freeze({alias:'tiendalaquena',holder:'RODRIGUEZ Ana Esther'});
 const normalizeSearch = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR');
 const catalogPrice = new Intl.NumberFormat('es-AR', {style:'currency',currency:'ARS'});
 const priceLabel = product => product.inquiryOnly
@@ -50,9 +51,6 @@ function cartSummary(){
  const label=missingPrice?'Subtotal de artículos con precio':reference?'Subtotal de referencia':'Subtotal de productos';
  const total=lines.length&&lines.every(line=>line.price==='Precio a consultar')?'A consultar':fmt(subtotal);
  return {lines,reference,label,total};
-}
-function usesCentralCheckout(summary=cartSummary()){
- return centralOrdersEnabled&&summary.lines.length>0&&!summary.reference;
 }
 function notify(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2500)}
 function open(id){if(!$(id).open)$(id).showModal()}
@@ -214,7 +212,20 @@ function step(n){
 }
 $('continueShopping').onclick=()=>{close('cart');goTo('productos');$('search').focus({preventScroll:true})};
 $('backToCart').onclick=()=>{close('checkout');open('cart');$('buy').focus()};
-$('buy').onclick=()=>{if(!cartSummary().lines.length)return;$('send').dataset.registered='no';refCode='';syncPayment();close('cart');open('checkout');step(1)};
+$('buy').onclick=()=>{
+ if(submittingOrder||!cartSummary().lines.length)return;
+ $('send').dataset.registered='no';
+ $('send').removeAttribute('href');
+ $('registeredOrder').hidden=true;
+ $('back2').hidden=false;
+ $('registerOrder').hidden=false;
+ $('registerOrder').disabled=false;
+ $('lqPaymentChoice').hidden=false;
+ $('finishTitle').textContent='Registrá tu pedido';
+ $('finishInstructions').textContent='Elegí cómo querés pagar y registrá tu pedido.';
+ $('copyStatus').textContent='';
+ close('cart');open('checkout');step(1);
+};
 $('delivery').onchange=()=>{const isDelivery=$('delivery').value==='Entrega a coordinar';$('addressWrap').hidden=!isDelivery;$('address').required=isDelivery;$('pickup').hidden=$('delivery').value!=='Retiro coordinado'};
 $('form').addEventListener('submit',event=>{event.preventDefault();$('next1').click()});
 $('next1').onclick=()=>{
@@ -232,38 +243,26 @@ $('next1').onclick=()=>{
  step(2);
 };
 $('back1').onclick=()=>step(1);
-function syncPayment(){
- const central=usesCentralCheckout();
- $('lqPaymentChoice').hidden=!central;
- $('lqPaymentHint').hidden=central;
- $('payAliasBox').hidden=!central||$('payLater').checked;
+$('lqReceiptAlias').textContent=hogarPayment.alias;
+$('lqReceiptHolder').textContent=hogarPayment.holder;
+async function copyAlias(){
+ try{
+  await navigator.clipboard.writeText(hogarPayment.alias);
+  $('copyStatus').textContent='Alias copiado.';
+ }catch{
+  const selection=window.getSelection();
+  if(selection){
+   const range=document.createRange();
+   range.selectNodeContents($('lqReceiptAlias'));
+   selection.removeAllRanges();selection.addRange(range);
+  }
+  $('copyStatus').textContent='Seleccioná y copiá el alias: '+hogarPayment.alias;
+ }
 }
-$('payNow').onchange=syncPayment; $('payLater').onchange=syncPayment; syncPayment();
-async function copyAlias(){const val=contenido.tienda.alias||'';if(!val){notify('Alias pendiente de configurar: consultá al negocio antes de transferir.');return;}let success=false;try{await navigator.clipboard.writeText(val);success=true}catch{}if(!success){const tmp=document.createElement('textarea');tmp.value=val;tmp.style.position='fixed';tmp.style.opacity='0';document.body.append(tmp);tmp.select();try{success=document.execCommand('copy')}catch{}tmp.remove()}if(!success){const r=document.createRange();r.selectNodeContents($('alias'));const s=window.getSelection();s.removeAllRanges();s.addRange(r)}$('copyStatus').textContent=success?'¡Alias copiado!':'Seleccioná el alias para copiarlo';notify(success?'Alias copiado':'Seleccioná y copiá el alias')}
 $('copyAlias').onclick=copyAlias;
 $('next2').onclick=()=>{
- if(!refCode){const a=new Uint32Array(1);crypto.getRandomValues(a);refCode='HOGAR'+String(a[0]%1e8).padStart(8,'0')}
- $('code').textContent=refCode;
- const summary=cartSummary();
- if(!summary.lines.length)return;
- const central=usesCentralCheckout(summary);
- const items=summary.lines.map(line=>'• '+line.text).join('\n');
- const payingNow=central&&$('payNow').checked;
- const phone=String(contenido.tienda.whatsapp||'5492975811017').replace(/\D/g,'');
- if(!central&&!/^\d{10,15}$/.test(phone)){notify('El WhatsApp de la tienda está pendiente de configurar.');return;}
- $('finishTitle').textContent=central?'Confirmá tu pedido':'Enviá tu pedido por WhatsApp';
- $('finishInstructions').textContent=central?'Presioná Confirmar pedido para que llegue a la tienda.':'Abrí WhatsApp y presioná Enviar para que tu pedido llegue a la tienda.';
- $('finishNote').textContent='La tienda confirma el precio final, la disponibilidad y la entrega.';
- const msg=`Hola, LA QUEÑA HOGAR. Quiero realizar este pedido.\nCódigo de referencia: ${refCode}\n\n${items}\n${summary.label}: ${summary.total}\nForma de pago: ${payingNow?'Transferencia':central?'Pagar al recibir':'A coordinar con la tienda'}\n\nNombre: ${$('name').value.trim()}\nTeléfono: ${$('phone').value.trim()}\nModalidad: ${$('delivery').value}\nDomicilio: ${$('address').required?$('address').value.trim():'No corresponde'}\n\n${payingNow?'Adjuntaré el comprobante de transferencia en este chat.':'¿Me confirman disponibilidad y forma de pago?'}`;
- const send=$('send');
- send.textContent=central?'Confirmar pedido':'Abrir WhatsApp';
- if(central){
-  send.href='#checkout';
-  send.removeAttribute('target');
- }else{
-  send.href='https://wa.me/'+phone+'?text='+encodeURIComponent(msg);
-  send.target='_blank';
- }
+ if(submittingOrder||!cartSummary().lines.length)return;
+ $('payLaterLabel').textContent=$('delivery').value==='Retiro coordinado'?'Pagar al retirar':'Pagar al recibir';
  step(3);
 };
 $('back2').onclick=()=>step(2);
@@ -280,8 +279,8 @@ function rememberConfirmedOrder(result,items){
  try{
   const phone=String($('phone').value||'').replace(/\D/g,'');
   const list=vipOrderEntries().filter(o=>o.id!==String(result.id||'')&&o.reference!==String(result.reference||refCode));
-  list.unshift({id:String(result.id||''),reference:String(result.reference||refCode).slice(0,48),phone,at:new Date().toISOString(),total:Math.round(cart.reduce((n,x)=>{const p=products.find(z=>z.id===x.id);return n+(p?.price||0)*x.qty},0)*100)/100,
-   items:items.map(x=>({name:String(products.find(z=>z.id===x.id)?.name||'Artículo').slice(0,120),qty:x.qty}))});
+  list.unshift({id:String(result.id||''),reference:String(result.reference||refCode).slice(0,48),phone,at:new Date().toISOString(),total:result.total,
+   items:items.map(x=>({name:String(x.name||'Artículo').slice(0,120),qty:x.qty}))});
   localStorage.setItem(vipOrdersKey,JSON.stringify(list.slice(0,50)));
  }catch(err){console.warn('El pedido se registró en Supabase, pero el historial local no pudo guardarse',err)}
 }
@@ -294,7 +293,7 @@ function renderVipOrders(){
  for(const o of orders){
   const article=document.createElement('article');article.className='vip-order-item';
   const code=document.createElement('strong');code.textContent=o.reference||'Pedido recibido';
-  const detail=document.createElement('p');detail.textContent=`${new Date(o.at).toLocaleDateString('es-AR')} · ${fmt(Number(o.total)||0)} · ${(o.items||[]).map(x=>x.name+' × '+x.qty).join(', ')}`;
+  const detail=document.createElement('p');detail.textContent=`${new Date(o.at).toLocaleDateString('es-AR')} · ${o.total===null?'A confirmar':fmt(Number(o.total)||0)} · ${(o.items||[]).map(x=>x.name+' × '+x.qty).join(', ')}`;
   const status=document.createElement('span');status.className='vip-order-status';status.textContent='Recibido · Pendiente de confirmación del negocio';
   const link=document.createElement('a');link.className='vip-order-contact';link.href='https://wa.me/'+wa+'?text='+encodeURIComponent('Hola, quiero consultar el estado de mi pedido '+o.reference);link.target='_blank';link.rel='noopener noreferrer';link.textContent='Consultar estado por WhatsApp';
   article.append(code,detail,status,link);mount.append(article);
@@ -360,40 +359,59 @@ aplicarContenidoPublico(contenido);
 
 
 let submittingOrder = false;
-$('send').addEventListener('click', async ev => {
-  if(!usesCentralCheckout())return;
-  ev.preventDefault();
-  if (submittingOrder || $('send').dataset.registered === 'yes') return;
-  if (!cart.length) { notify('El carrito está vacío'); return; }
-  const orderItems = cart.map(x => ({id:x.id,qty:x.qty,variant_id:x.variantId,variant_label:x.variantLabel,variant_sku:cartVariant(x,products.find(p=>p.id===x.id))?.sku||''}));
-  const customer = {name:$('name').value.trim(),phone:$('phone').value.trim(),address:$('address').value.trim(),order_notes:orderItems.map(i=>i.id+' · '+i.variant_label+' × '+i.qty).join(' | ')};
-  submittingOrder = true;
-  $('send').setAttribute('aria-disabled','true');
-  $('send').textContent = 'Registrando pedido...';
-  $('finishInstructions').textContent = 'Registrando tu pedido de forma segura...';
-  try {
-    const result = await window.lqSubmitOrder('hogar', customer, orderItems,
-      $('payNow').checked ? 'transferencia' : 'al_recibir', $('delivery').value, refCode);
-    rememberConfirmedOrder(result,orderItems);
-    $('send').dataset.registered = 'yes';
-    $('code').textContent = result.reference || refCode;
-    $('finishInstructions').textContent = '¡Pedido registrado correctamente! Guardá tu código de referencia.';
-    $('finishNote').textContent = result.email_sent ? 'Enviamos el aviso al negocio por correo.' : 'El pedido quedó registrado; el aviso por correo está pendiente.';
-    $('send').textContent = 'Pedido confirmado';
-    notify('Pedido registrado correctamente');
-  } catch (e) {
-    $('finishInstructions').textContent = 'El pedido NO quedó registrado. No lo consideres confirmado.';
-    $('finishNote').textContent = String(e?.message || 'Error de conexión');
-    $('send').textContent = 'Reintentar confirmar pedido';
-    notify('No se registró: ' + String(e?.message || 'Error'));
-  } finally {
-    submittingOrder = false;
-    $('send').removeAttribute('aria-disabled');
-  }
+$('checkout').addEventListener('cancel',event=>{if(submittingOrder)event.preventDefault()});
+$('registerOrder').addEventListener('click',async()=>{
+ if(submittingOrder||$('send').dataset.registered==='yes')return;
+ const {lines}=cartSummary();
+ if(!lines.length){notify('El carrito está vacío.');return;}
+ const phone=String(contenido.tienda.whatsapp||'5492975811017').replace(/\D/g,'');
+ if(!/^\d{10,15}$/.test(phone)){
+  $('finishInstructions').textContent='El WhatsApp de la tienda está pendiente de configurar.';
+  return;
+ }
+ const delivery=$('delivery').value==='Retiro coordinado'?'retiro':'domicilio';
+ const quantities=new Map();
+ for(const {item} of lines)quantities.set(item.id,(quantities.get(item.id)||0)+item.qty);
+ const order={
+  p_name:$('name').value.trim(), p_phone:$('phone').value.trim(), p_delivery:delivery,
+  p_address:delivery==='domicilio'?$('address').value.trim():'',
+  p_payment:$('payNow').checked?'transferencia':delivery==='retiro'?'al_retirar':'al_recibir',
+  p_items:[...quantities].sort(([left],[right])=>left.localeCompare(right)).map(([id,qty])=>({id,qty}))
+ };
+ submittingOrder=true;
+ $('registerOrder').disabled=true;
+ $('back2').disabled=true;
+ $('finishInstructions').textContent='Registrando tu pedido…';
+ $('registerOrder').textContent='Registrando…';
+ try{
+  const receipt=await registerHogarOrder(window.LQ_PUBLIC_CONFIG,order);
+  rememberConfirmedOrder(receipt,receipt.items);
+  refCode=receipt.reference;
+  $('code').textContent=receipt.reference;
+  $('registeredTotal').textContent=hogarOrderAmount(receipt);
+  $('send').href=hogarWhatsApp(phone,order,receipt);
+  $('send').dataset.registered='yes';
+  $('lqPaymentChoice').hidden=true;
+  $('registerOrder').hidden=true;
+  $('registeredOrder').hidden=false;
+  $('lqReceiptPayment').hidden=order.p_payment!=='transferencia';
+  $('finishTitle').textContent='Pedido registrado';
+  $('finishInstructions').textContent='Tu pedido quedó guardado. Continuá por WhatsApp y presioná Enviar para coordinar con la tienda.';
+  $('finishNote').textContent=receipt.total===null
+   ?'Confirmá el total y la disponibilidad con la tienda antes de pagar.'
+   :'La tienda confirma la disponibilidad y coordina la entrega o el retiro.';
+  $('back2').hidden=true;
+  cart=[];save();clearOrderRequest();
+  $('finishTitle').focus({preventScroll:true});
+ }catch(error){
+  $('finishInstructions').textContent=error.message||'No pudimos confirmar el registro. Reintentá desde este paso.';
+ }finally{
+  submittingOrder=false;
+  $('registerOrder').textContent='Registrar pedido';
+  $('registerOrder').disabled=false;
+  $('back2').disabled=false;
+ }
 });
-
-
-
 
 // Navegación: productos, categorías y ofertas con acciones reales.
 function goTo(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}

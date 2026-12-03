@@ -332,3 +332,7 @@ body.hogar-tienda {
 
 /* The dialog controls must stay above the positioned gallery and zoom image. */
 #detail > .close, #shopZoom > .close { z-index: 4; }
+
+.shop-regular-price { display:block; color:#746b65; font-size:.85rem; font-weight:600; }
+.shop-offer-badge { position:absolute; left:9px; top:9px; border-radius:20px; padding:4px 8px; background:#f6e5d9; color:#743b29; font-size:.74rem; font-weight:800; pointer-events:none; }
+#shopDiscounts:not(:empty) { margin-top:12px; }

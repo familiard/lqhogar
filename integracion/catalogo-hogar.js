@@ -21,12 +21,15 @@ export function catalogProducts(rows) {
     if (!name || !desc || !category) return [];
     seen.add(row.sku);
     const price = row.price == null ? null : Number(row.price);
+    const offer = Number(row.offer_price);
+    const hasOffer = Number.isFinite(offer) && offer > 0 && offer < price;
     return [{
       id: row.sku, name, desc, category,
       img: catalogPhoto(row.image) || 'assets/producto-1.webp',
       gallery: Array.isArray(row.gallery) ? row.gallery.map(catalogPhoto).filter(Boolean) : [],
       aliases: Array.isArray(row.alternate_codes) ? row.alternate_codes.filter(x => /^LH-\d{4,8}$/.test(x)) : [],
-      price: Number.isFinite(price) && price > 0 ? price : null,
+      price: hasOffer ? offer : Number.isFinite(price) && price > 0 ? price : null,
+      ...(hasOffer ? { regularPrice: price } : {}),
       stock: null,
       inquiryOnly: true
     }];
@@ -35,7 +38,8 @@ export function catalogProducts(rows) {
 
 export async function loadCatalog({url, key}) {
   const target = new URL('/rest/v1/lq_hogar_catalog', url);
-  target.searchParams.set('select', 'sku,name,description,category,image,gallery,alternate_codes,price,revision');
+  const fields = 'sku,name,description,category,image,gallery,alternate_codes,price,revision';
+  target.searchParams.set('select',fields+',offer_price');
   target.searchParams.set('listed', 'eq.true');
   target.searchParams.set('order', 'sku');
   const products = [];
@@ -43,7 +47,15 @@ export async function loadCatalog({url, key}) {
   for (let offset = 0; ; offset += pageSize) {
     target.searchParams.set('limit', String(pageSize));
     target.searchParams.set('offset', String(offset));
-    const response = await fetch(target, {headers: {apikey: key}, cache: 'no-store', signal: AbortSignal.timeout(12000)});
+    const read = () => fetch(target, {headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(12000)});
+    let response = await read();
+    if (offset===0 && response.status===400) {
+      const error=await response.clone().json().catch(()=>null);
+      if(String(error?.message).includes('offer_price')){
+        target.searchParams.set('select',fields);
+        response=await read();
+      }
+    }
     if (!response.ok) throw Error('No pudimos cargar el catálogo actualizado.');
     const rows = await response.json();
     if (!Array.isArray(rows)) throw Error('Respuesta de catálogo inválida.');

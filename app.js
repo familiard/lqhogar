@@ -139,6 +139,7 @@ function detail(id){
  const info=make('div','shop-detail-info');
  const title=make('h2','',product.name);title.id='shopDetailTitle';
  const moneyBlock=make('p','shop-price',product.price==null?'Precio a consultar':fmt(product.price));
+ if(product.regularPrice)moneyBlock.prepend(make('del','shop-regular-price',fmt(product.regularPrice)));
  info.append(title,moneyBlock,make('p','shop-detail-stock',variants.some(v=>v.stock===null)?'Stock a confirmar':variants.some(v=>v.stock>0)?'Disponible':'Sin stock'));
  if(product.desc)info.append(make('p','shop-description',product.desc));
  if(product.details && product.details!==product.desc)info.append(make('h3','','Características'),make('p','shop-description',product.details));

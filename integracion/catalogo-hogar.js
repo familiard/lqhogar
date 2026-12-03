@@ -52,3 +52,33 @@ export async function loadCatalog({url, key}) {
   }
   return {products: catalogProducts(products), revision: products.map(row => row.sku + ':' + row.revision).join(',')};
 }
+
+export async function loadInventoryOptions({url,key},products){
+  const target=new URL('/rest/v1/rpc/lq_public_hogar_options',url);
+  for(let start=0;start<products.length;start+=300){
+    const group=products.slice(start,start+300);
+    const response=await fetch(target,{
+      method:'POST',headers:{apikey:key,'Content-Type':'application/json'},cache:'no-store',
+      body:JSON.stringify({p_skus:group.map(p=>p.id)}),signal:AbortSignal.timeout(10000)
+    });
+    if(!response.ok)throw Error('No pudimos consultar las variantes y el stock publicados.');
+    const rows=await response.json();
+    if(!Array.isArray(rows))throw Error('La respuesta de variantes es inválida.');
+    const byId=new Map(rows.map(row=>[row.sku,row]));
+    for(const product of group){
+      const row=byId.get(product.id);
+      if(!row)continue;
+      const variants=(Array.isArray(row.variants)?row.variants:[]).filter(v=>
+        typeof v?.id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(v.id)&&Number.isInteger(v.stock)&&v.stock>=0
+      ).map(v=>({...v,image:catalogPhoto(v.image)}));
+      product.details=String(row.details||'').slice(0,500);
+      product.video=String(row.video||'').slice(0,650);
+      if(!variants.length)continue;
+      product.variantes=variants;
+      product.verifiedVariants=true;
+      product.stock=variants.reduce((sum,v)=>sum+v.stock,0);
+      product.inquiryOnly=product.price===null;
+    }
+  }
+  return JSON.stringify(products.flatMap(p=>p.verifiedVariants||p.details||p.video?[[p.id,p.variantes,p.details,p.video]]:[]));
+}

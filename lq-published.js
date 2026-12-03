@@ -12,7 +12,7 @@
       ...options,
       headers: { apikey: key, ...options.headers },
       cache: 'no-store',
-      signal: AbortSignal.timeout(12000)
+      signal: options.signal || AbortSignal.timeout(12000)
     });
     const body = await response.json().catch(() => null);
     if (!response.ok || !body) throw Error('El servicio de la tienda no respondió correctamente (' + response.status + ').');
@@ -31,6 +31,15 @@
     return row;
   }
 
+  async function getContent() {
+    if (!configured || business !== 'hogar') return null;
+    const rows=await request('/rest/v1/lq_web_publications?select=content,revision,updated_at&business_id=eq.hogar&limit=1',{
+      signal:AbortSignal.timeout(6000)
+    });
+    if(!Array.isArray(rows))throw Error('No se pudo consultar el contenido de la tienda.');
+    return rows[0]||null;
+  }
+
   async function submitOrder(requestedBusiness, customer, items, payment, delivery, reference) {
     if (!configured || business !== requestedBusiness) throw Error('El registro de pedidos todavía no está disponible.');
     if (!reference) throw Error('Falta la referencia del pedido.');
@@ -43,6 +52,6 @@
     return result;
   }
 
-  window.LQPublished = Object.freeze({ configured, get, submitOrder });
+  window.LQPublished = Object.freeze({ configured, get, getContent, submitOrder });
   window.lqSubmitOrder = submitOrder;
 })();

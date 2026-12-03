@@ -55,7 +55,7 @@ export function hogarWhatsApp(phone, order, receipt) {
   const amount = receipt.total === null
     ? 'El total está a confirmar.'+(receipt.known_subtotal>0?' Subtotal de los artículos con precio: '+money.format(receipt.known_subtotal)+'.':'')
     : 'El total de los productos es de '+money.format(receipt.total)+' pesos.';
-  const items = receipt.items.map(item=>'• '+item.name+' × '+item.qty).join('\n');
+  const items = receipt.items.map(item=>'• '+item.name+(item.variant && item.variant!=='Única'?' · '+item.variant:'')+' × '+item.qty).join('\n');
   const message = [
     'Hola Any, hice un pedido en la web de La Queña Hogar con el código '+receipt.reference+' '+delivery+'.',
     amount,

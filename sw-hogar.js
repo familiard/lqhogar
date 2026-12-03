@@ -1,5 +1,4 @@
-/* V20: never serve outdated HTML/JS/CSS from a Service Worker cache. */
-const VERSION='lq-hogar-v23-network';
+/* Hogar: never serve outdated HTML/JS/CSS from a Service Worker cache. */
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
  const names=await caches.keys();await Promise.all(names.filter(n=>n.startsWith('lq-hogar-')).map(n=>caches.delete(n)));

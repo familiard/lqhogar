@@ -3,7 +3,7 @@ import { catalogPhoto, loadCatalog, loadInventoryOptions } from './catalogo-hoga
 
 const short=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
 const list=(value,max=24)=>Array.isArray(value)?value.slice(0,max):[];
-const normalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-_]+/g,' ').trim();
+const normalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const labels=new Map([['cocina','Cocina'],['bano','Baño'],['organizacion','Organización'],['decoracion','Decoración'],['bazar','Bazar'],['hogar','Hogar']]);
 const photo=value=>typeof value==='string'&&/^assets\/[\w./-]+$/.test(value)&&!value.includes('..')?value:catalogPhoto(value);
 const ids=value=>list(value).filter(x=>typeof x==='string'&&/^LH-\d{4,8}$/.test(x));
@@ -13,18 +13,20 @@ function categoryCards(products,content){
   for(const item of products){
     const key=normalize(item.category);
     if(categories.has(key))continue;
-    const rule=metadata.find(card=>[card.id,card.name].some(value=>normalize(value)===key));
+    const rule=metadata.find(card=>normalize(card.id)===key);
     if(rule?.visible===false)continue;
     categories.set(key,[item.category,short(rule?.name,55)||labels.get(key)||item.category,'package',photo(rule?.image)||item.img]);
   }
-  return [...categories.values()];
+  const first=['cocina','bazar','bano','organizacion','decoracion','hogar'];
+  const order=new Map([...metadata.map(card=>normalize(card.id)),...first.filter(id=>!metadata.some(c=>normalize(c.id)===id))].map((key,index)=>[key,index]));
+  return [...categories.entries()].sort(([a],[b])=>(order.get(a)??Infinity)-(order.get(b)??Infinity)).map(([,card])=>card);
 }
 function editorialContent(row){
   const c=row?.content&&typeof row.content==='object'?row.content:{};
   const store={...contenidoLocal.tienda};
-  for(const field of ['whatsapp','email','instagram','facebook','tiktok']){
-    const value=short(c[field]||c.tienda?.[field],180);
-    if(value)store[field]=value;
+  for(const field of ['whatsapp','email','instagram','facebook','tiktok','otherLink']){
+    const value=c[field]??c.tienda?.[field];
+    if(typeof value==='string')store[field]=short(value,field==='otherLink'?350:180);
   }
   const offers=list(c.ofertas,25).filter(o=>o&&typeof o==='object'&&o.visible!==false).map(o=>({
     title:short(o.title||o.name||o.nombre,100),description:short(o.description||o.descripcion,350),
@@ -45,11 +47,16 @@ function editorialContent(row){
     },
     medios:{
       ...contenidoLocal.medios,
+      logo:photo(c.logo??c.medios?.logo)||contenidoLocal.medios.logo,
       banner:photo(c.banner||c.medios?.banner)||contenidoLocal.medios.banner,
       banner_video:short(c.bannerVideo||c.medios?.banner_video,650),
       banners,videos
     },
     editorial:{
+      storiesVisible:c.storiesVisible!==false,
+      stories:list(c.stories,12).filter(story=>story&&['product','category','catalog'].includes(story.kind)).map(story=>({
+        title:short(story.title,45),kind:story.kind,target:short(story.target,100),image:photo(story.image),visible:story.visible!==false
+      })),
       newProductIds:ids(c.newProductIds),
       recommendedProductIds:ids(c.recommendedProductIds),
       solutionProductIds:ids(c.solutionProductIds),
@@ -60,6 +67,7 @@ function editorialContent(row){
 
 // El catálogo publicado es la única fuente de productos y precios.
 // La configuración comercial opcional aporta campañas y contenido editorial.
+let lastEditorial=null;
 export async function cargarTienda(){
   const cfg=window.LQ_PUBLIC_CONFIG||{};
   try{
@@ -69,7 +77,8 @@ export async function cargarTienda(){
     ]);
     if(catalog.status!=='fulfilled')throw catalog.reason;
     const {products,revision}=catalog.value;
-    const row=content.status==='fulfilled'?content.value:null;
+    if(content.status==='fulfilled')lastEditorial=content.value;
+    const row=lastEditorial;
     const options=row?.content?.hogarInventoryOptions===true?await loadInventoryOptions(cfg,products):'';
     const categories=categoryCards(products,row?.content);
     window.LQCatalogLoadError=null;

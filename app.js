@@ -19,7 +19,7 @@ function consult(product){
 }
 const fmt=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2}).format(n);
 const ico=id=>`<svg aria-hidden="true"><use href="assets/icons.svg#${id}"></use></svg>`;
-const normCategory=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es-AR').replace(/[-_]+/g,' ').trim();
+const normCategory=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es-AR').replace(/[^a-z0-9]+/g,' ').trim();
 function variantsFor(p){const raw=Array.isArray(p.variantes)?p.variantes:[];return raw.length?raw.map((v,i)=>({id:String(v.id||v.sku||('v-'+i)),sku:String(v.sku||''),label:String(v.label||'Única'),stock:v.stock==null?null:Math.max(0,Number(v.stock)||0),image:String(v.image||''),colorHex:/^#[0-9a-f]{6}$/i.test(String(v.colorHex||''))?String(v.colorHex).toUpperCase():'',colorName:String(v.colorName||''),size:String(v.size||'')})):[{id:'unica',sku:'',label:'Única',stock:p.stock==null?null:Math.max(0,Number(p.stock)||0),image:''}];}
 function firstVariant(p){return variantsFor(p)[0];}
 function cartVariant(item,p){return variantsFor(p).find(v=>v.id===String(item.variantId||''))||(variantsFor(p).length===1?firstVariant(p):null);}
@@ -59,7 +59,7 @@ $('privacy').onclick=()=>{$('vipDelete').hidden=!vip;open('privacyDialog')};
 const storefront=createStorefront({
  getState:()=>({products,categories,contenido,cat}),
  variants:variantsFor,add,detail,show:open,hide:close,notify,
- selectCategory:selectCategory,allProducts:showCatalog,home:goHome,
+ selectCategory:selectCategory,allProducts:showCatalog,home:goHome,showEditorial:()=>setFilter(''),
  whatsapp:()=>{const phone=storePhone();if(phone)window.open('https://wa.me/'+phone,'_blank','noopener,noreferrer');}
 });
 $('openCart').onclick=()=>{renderCart();open('cart')};
@@ -305,19 +305,19 @@ function renderVipOrders(){
  const phone=String(vip?.whatsapp||'').replace(/\D/g,'');
  const orders=vipOrderEntries().filter(o=>String(o.phone||'')===phone);
  if(!orders.length){const empty=document.createElement('p');empty.className='vip-empty-orders';empty.textContent='Todavía no hay pedidos confirmados desde este dispositivo con este teléfono. Si compraste desde otro equipo, consultanos por WhatsApp.';mount.append(empty);return}
- const wa=String(contenido.tienda?.whatsapp||'5492975811017').replace(/\D/g,'');
+ const wa=storePhone();
  for(const o of orders){
   const article=document.createElement('article');article.className='vip-order-item';
   const code=document.createElement('strong');code.textContent=o.reference||'Pedido recibido';
   const detail=document.createElement('p');detail.textContent=`${new Date(o.at).toLocaleDateString('es-AR')} · ${o.total===null?'A confirmar':fmt(Number(o.total)||0)} · ${(o.items||[]).map(x=>x.name+' × '+x.qty).join(', ')}`;
   const status=document.createElement('span');status.className='vip-order-status';status.textContent='Recibido · Pendiente de confirmación del negocio';
   const link=document.createElement('a');link.className='vip-order-contact';link.href='https://wa.me/'+wa+'?text='+encodeURIComponent('Hola, quiero consultar el estado de mi pedido '+o.reference);link.target='_blank';link.rel='noopener noreferrer';link.textContent='Consultar estado por WhatsApp';
-  article.append(code,detail,status,link);mount.append(article);
+  link.hidden=!wa;article.append(code,detail,status,link);mount.append(article);
  }
 }
 function syncVipGift(){
  const data=contenido.vipGift||{};const enabled=data.enabled===true;
- const wa=String(contenido.tienda?.whatsapp||'5492975811017').replace(/\D/g,'');
+ const wa=storePhone();
  const title=(data.title||'Regalo de esta semana').slice(0,90);
  $('vipGiftTitle').textContent=enabled?title:'Regalo de esta semana';
  $('vipGiftState').textContent=enabled?'Beneficio activo · Consultá condiciones':'Sin regalo activo por ahora';
@@ -329,6 +329,7 @@ function syncVipGift(){
   const msg=`Hola, soy ${vip?.nombre||'cliente VIP'} y quiero consultar el beneficio VIP de esta semana: ${title}. ¿Cuáles son las condiciones?`;
   window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');
  };
+ $('vipContact').hidden=!wa;
  $('vipContact').href='https://wa.me/'+wa+'?text='+encodeURIComponent('Hola, LA QUEÑA HOGAR. Soy '+(vip?.nombre||'cliente VIP')+' y quiero hacer una consulta.');
 }
 
@@ -351,7 +352,8 @@ function updateVipExperience(forceForm=false){
    const fullName=`${vip.nombre||''} ${vip.apellido||''}`.trim();
    $('vipGreeting').textContent=`¡Hola, ${vip.nombre}!`;
    welcome.textContent=`Acceso VIP activo · ${fullName}`;
-   const wa=(contenido.tienda?.whatsapp||'5492975811017').replace(/\D/g,'');
+   const wa=storePhone();
+   $('vipGroupJoin').hidden=!wa;
    $('vipGroupJoin').href=`https://wa.me/${wa}?text=${encodeURIComponent('Hola, quiero sumarme al grupo VIP de LA QUEÑA HOGAR. Soy '+fullName)}`;
    syncVipGift();
  }
@@ -380,7 +382,7 @@ $('registerOrder').addEventListener('click',async()=>{
  if(submittingOrder||$('send').dataset.registered==='yes')return;
  const {lines}=cartSummary();
  if(!lines.length){notify('El carrito está vacío.');return;}
- const phone=String(contenido.tienda.whatsapp||'5492975811017').replace(/\D/g,'');
+ const phone=storePhone();
  if(!/^\d{10,15}$/.test(phone)){
   $('finishInstructions').textContent='El WhatsApp de la tienda está pendiente de configurar.';
   return;
@@ -439,6 +441,11 @@ const social=$('lq-social-links');
 const networks={facebook:'facebook',instagram:'instagram',tiktok:'tiktok',whatsapp:'whatsapp-brand'};
 function updateContact(){
  social.replaceChildren();
+ const logo=document.querySelector('.shop-brand img');
+ logo.onerror=()=>{logo.onerror=null;logo.src='assets/logo-mark.webp';};
+ logo.src=contenido.medios?.logo||'assets/logo-mark.webp';
+ $('topContact').hidden=!storePhone();
+ $('topContact').setAttribute('aria-label','Consultar por WhatsApp');
  for(const [network,symbol] of Object.entries(networks)){
    const value=network==='whatsapp'?storePhone():contenido.tienda?.[network];
    if(!value)continue;
@@ -448,15 +455,27 @@ function updateContact(){
    else if(/^https:\/\//i.test(value)){
      try{
        const url=new URL(value);
-       if([domain,'www.'+domain,'m.'+domain].includes(url.hostname))href=url.href;
+       if([domain,'www.'+domain,'m.'+domain].includes(url.hostname)&&!url.username&&!url.password)href=url.href;
      }catch{}
    }else if(/^@?[\w.-]{1,80}$/.test(value))href='https://www.'+domain+'/'+(network==='tiktok'?'@':'')+value.replace(/^@/,'');
    if(!href)continue;
    const link=document.createElement('a');link.className='shop-icon';link.href=href;link.target='_blank';link.rel='noopener noreferrer';
    link.setAttribute('aria-label',network);link.innerHTML=ico(symbol);social.append(link);
  }
+ const other=contenido.tienda?.otherLink;
+ try{
+   const url=new URL(other);
+   if(url.protocol==='https:'&&!url.username&&!url.password){
+     const a=document.createElement('a');a.className='shop-icon';a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';
+     a.setAttribute('aria-label','Otro enlace de Hogar');a.innerHTML=ico('external-link');social.append(a);
+   }
+ }catch{}
  const mail=contenido.tienda?.email||'';
- $('shopEmail').hidden=!mail;$('storeEmail').textContent=mail;
+ const validMail=/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(mail);
+ $('shopEmail').hidden=!validMail;
+ $('storeEmail').textContent=mail;
+ if(validMail)$('storeEmail').href='mailto:'+encodeURIComponent(mail).replace('%40','@');
+ else $('storeEmail').removeAttribute('href');
 }
 function showCatalogError(){
  const was=$('catalogError');
@@ -509,5 +528,5 @@ refreshCatalog(true);
 setInterval(()=>void refreshCatalog(),30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshCatalog();});
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('/sw-hogar.js?v=31',{updateViaCache:'none'}).catch(()=>{}),{once:true});
+ window.addEventListener('load',()=>navigator.serviceWorker.register('/sw-hogar.js?v=32',{updateViaCache:'none'}).catch(()=>{}),{once:true});
 }

@@ -329,3 +329,6 @@ body.hogar-tienda {
   .shop-category { width: min(99px,27vw); flex-basis: min(99px,27vw); }
   .shop-section { margin-bottom: 20px; }
 }
+
+/* The dialog controls must stay above the positioned gallery and zoom image. */
+#detail > .close, #shopZoom > .close { z-index: 4; }

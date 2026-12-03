@@ -2,7 +2,7 @@ import { catalogPhoto } from './integracion/catalogo-hogar.js';
 
 const $ = id => document.getElementById(id);
 const money = new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS', maximumFractionDigits:2 });
-export const normalized = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+export const normalized = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const pretty = value => String(value || '').trim().replace(/^./u, c => c.toLocaleUpperCase('es-AR'));
 const allowedIcon = /^[a-z-]+$/;
 export const icon = name => allowedIcon.test(name) ? `<svg aria-hidden="true"><use href="assets/icons.svg#${name}"></use></svg>` : '';
@@ -41,9 +41,8 @@ const productIds = (value,products) => {
   for(const product of products)for(const id of [product.id,...(product.aliases||[])])byId.set(id,product);
   return [...new Set(value.map(id=>byId.get(id)).filter(Boolean))];
 };
-const preference = ['cocina','bazar','bano','organizacion','decoracion','hogar'];
 
-export function createStorefront({ getState, variants, add, detail, selectCategory, allProducts, home, show, hide, notify, whatsapp }) {
+export function createStorefront({ getState, variants, add, detail, selectCategory, allProducts, home, showEditorial, show, hide, notify, whatsapp }) {
   const favoritesKey='laquena-hogar-favoritos-v1';
   let ids=[];
   try{const saved=JSON.parse(localStorage.getItem(favoritesKey)||'[]'); if(Array.isArray(saved))ids=saved.filter(x=>typeof x==='string');}catch{}
@@ -113,11 +112,7 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
   }
   function drawCategories() {
     const {products,categories}=getState();
-    const real=categories.filter(([id])=>products.some(p=>normalized(p.category)===normalized(id)));
-    const sorted=real.slice().sort((a,b)=>{
-      const rank=id=>{const i=preference.indexOf(normalized(id));return i<0?99:i;};
-      return rank(a[0])-rank(b[0]);
-    });
+    const sorted=categories.filter(([id])=>products.some(p=>normalized(p.category)===normalized(id)));
     const tabs=$('shopTabs'),chips=$('chips'),list=$('shopMoreList');
     tabs.replaceChildren();
     chips.replaceChildren();
@@ -187,7 +182,7 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
     if(video)node.append(button('Ver video','shop-text-button',()=>openVideos(video)));
     return node;
   }
-  function jump(id){$(id)?.scrollIntoView({behavior:scrollStyle(),block:'start'});}
+  function jump(id){showEditorial();$(id)?.scrollIntoView({behavior:scrollStyle(),block:'start'});}
   function drawEditorial() {
     const {offers,extra,products,contenido}=campaigns();
     const banner=[
@@ -198,7 +193,7 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
       }),
       ...offers.filter(o=>safeMedia(o.image||o.imagen)).slice(0,4).map(offer=>({title:String(offer.title||offer.name||offer.nombre),note:String(offer.description||offer.descripcion||''),image:offer.image||offer.imagen,label:'OFERTA',go:()=>jump('shopOffer'+offers.indexOf(offer))}))
     ];
-    if(banner.length===1 && products.length){
+    if(banner.length===1 && getState().categories.length){
       banner.push({title:'Elegí para tu hogar',note:'Explorá las categorías de la tienda.',image:'assets/referencia-ambiente.webp',label:'COMPRÁ POR CATEGORÍA',go:()=>jump('categorias')});
     }
     track.replaceChildren();dots.replaceChildren();
@@ -240,12 +235,28 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
     $('lq-offer-types').replaceChildren(...offers.map((offer,i)=>offerCard(offer,i,products)));
 
     const stories=[];
-    if(newer[0])stories.push({label:'Novedades',image:newer[0].img,go:()=>jump('shopNew')});
-    const featuredOffer=offers.find(o=>safeMedia(o.image||o.imagen)||productIds(o.productIds,products).length);
-    if(featuredOffer)stories.push({label:'Ofertas',image:featuredOffer.image||featuredOffer.imagen||productIds(featuredOffer.productIds,products)[0]?.img,go:()=>jump('shopOffer'+offers.indexOf(featuredOffer))});
-    if(recommended[0]||featured[0])stories.push({label:'Recomendados',image:(recommended[0]||featured[0]).img,go:()=>jump(recommended.length?'shopRecommended':'shopDiscover')});
-    for(const product of products.slice(0,7)){
-      stories.push({label:product.name,image:product.img,go:()=>detail(product.id)});
+    const rules=contenido.editorial?.stories||[];
+    if(contenido.editorial?.storiesVisible!==false){
+      if(rules.length){
+        for(const rule of rules){
+          if(!rule.visible||!rule.title)continue;
+          if(rule.kind==='catalog'){
+            stories.push({label:rule.title,image:rule.image||contenido.medios?.banner,go:allProducts});
+          }else if(rule.kind==='product'){
+            const item=productIds([rule.target],products)[0];
+            if(item)stories.push({label:rule.title,image:rule.image||item.img,go:()=>detail(item.id)});
+          }else if(rule.kind==='category'){
+            const category=getState().categories.find(([id])=>normalized(id)===normalized(rule.target));
+            if(category)stories.push({label:rule.title,image:rule.image||category[3],go:()=>chooseCategory(category[0])});
+          }
+        }
+      }else{
+        if(newer[0])stories.push({label:'Novedades',image:newer[0].img,go:()=>jump('shopNew')});
+        const featuredOffer=offers.find(o=>safeMedia(o.image||o.imagen)||productIds(o.productIds,products).length);
+        if(featuredOffer)stories.push({label:'Ofertas',image:featuredOffer.image||featuredOffer.imagen||productIds(featuredOffer.productIds,products)[0]?.img,go:()=>jump('shopOffer'+offers.indexOf(featuredOffer))});
+        if(recommended[0]||featured[0])stories.push({label:'Recomendados',image:(recommended[0]||featured[0]).img,go:()=>jump(recommended.length?'shopRecommended':'shopDiscover')});
+        for(const product of products.slice(0,7))stories.push({label:product.name,image:product.img,go:()=>detail(product.id)});
+      }
     }
     $('shopStories').replaceChildren(...stories.map(({label,image,go})=>{
       const item=button('','shop-story',go);

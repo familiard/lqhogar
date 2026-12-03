@@ -85,6 +85,7 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
     const body=element('div','shop-product-body');
     const name=element('h3');name.append(button(product.name,'shop-product-name',()=>detail(product.id)));
     const pricing=element('div','shop-product-pricing');
+    if(product.regularPrice)pricing.append(element('del','shop-regular-price',money.format(product.regularPrice)));
     pricing.append(element('strong','shop-price',product.price==null?'A consultar':money.format(product.price)));
     pricing.append(element('span','shop-stock',!available?'Sin stock':options.some(v=>v.stock===null)?'Stock a confirmar':'Disponible'));
     const actions=element('div','shop-product-actions');
@@ -93,6 +94,7 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
     actions.append(choose,button('Ver detalles','shop-detail-button',()=>detail(product.id)));
     body.append(name,pricing,actions);
     article.append(media,favorite,body);
+    if(product.regularPrice)article.append(element('span','shop-offer-badge','Oferta'));
     return article;
   }
   function renderFavorites() {
@@ -230,8 +232,12 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
       $(id).hidden=!prods.length;
       $(id+'Grid').replaceChildren(...prods.slice(0,8).map(p=>card(p)));
     }
-    $('ofertas').hidden=!offers.length;
-    document.querySelector('[data-shop-go="ofertas"]').hidden=!offers.length;
+    const discounted=products.filter(product=>product.regularPrice);
+    const hasOffers=offers.length>0||discounted.length>0;
+    $('ofertas').hidden=!hasOffers;
+    document.querySelector('[data-shop-go="ofertas"]').hidden=!hasOffers;
+    $('shopDiscounts').hidden=!discounted.length;
+    $('shopDiscounts').replaceChildren(...discounted.map(product=>card(product)));
     $('lq-offer-types').replaceChildren(...offers.map((offer,i)=>offerCard(offer,i,products)));
 
     const stories=[];
@@ -253,7 +259,8 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
       }else{
         if(newer[0])stories.push({label:'Novedades',image:newer[0].img,go:()=>jump('shopNew')});
         const featuredOffer=offers.find(o=>safeMedia(o.image||o.imagen)||productIds(o.productIds,products).length);
-        if(featuredOffer)stories.push({label:'Ofertas',image:featuredOffer.image||featuredOffer.imagen||productIds(featuredOffer.productIds,products)[0]?.img,go:()=>jump('shopOffer'+offers.indexOf(featuredOffer))});
+        if(discounted[0])stories.push({label:'Ofertas',image:discounted[0].img,go:()=>jump('ofertas')});
+        else if(featuredOffer)stories.push({label:'Ofertas',image:featuredOffer.image||featuredOffer.imagen||productIds(featuredOffer.productIds,products)[0]?.img,go:()=>jump('shopOffer'+offers.indexOf(featuredOffer))});
         if(recommended[0]||featured[0])stories.push({label:'Recomendados',image:(recommended[0]||featured[0]).img,go:()=>jump(recommended.length?'shopRecommended':'shopDiscover')});
         for(const product of products.slice(0,7))stories.push({label:product.name,image:product.img,go:()=>detail(product.id)});
       }

@@ -1,5 +1,18 @@
-LA QUEÑA HOGAR · Catálogo compartido
+LA QUEÑA HOGAR
+Tienda pública rediseñada para Netlify
 
-Publicá los archivos de este ZIP en la raíz de familiard/lqhogar o del sitio de Netlify. El directorio de publicación es . y el comando se deja vacío.
+Publicación manual
+Extraé el ZIP y subí a Netlify la carpeta que contiene index.html en su raíz.
+Usá el sitio existente de La Queña Hogar. No necesita comando de compilación.
+El ZIP usa la configuración pública de Supabase que ya tiene la tienda.
 
-La tienda consulta lq_hogar_catalog en el proyecto Supabase configurado en lq-public-config.js. El catálogo se mantiene en LA QUEÑA CONTROL → Hogar → Catálogo público de Hogar. Conserva la consulta por WhatsApp mientras el stock esté pendiente de confirmar.
+Catálogo y pedidos
+Los artículos, precios y fotos provienen del catálogo publicado de Hogar.
+El carrito registra el pedido en Control antes de abrir WhatsApp.
+Cuando un artículo no tiene stock público verificable, la ficha indica que
+el stock se confirma con la tienda. Si el precio falta, queda a consultar.
+
+Portada, campañas y variantes
+La tienda lee las campañas, ofertas y videos que se publiquen desde Control.
+El paquete complementario incorpora el botón administrativo y habilita,
+previa instalación en Supabase, el stock y las variantes vinculadas.

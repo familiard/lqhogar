@@ -54,8 +54,9 @@ function editorialContent(row){
     },
     editorial:{
       storiesVisible:c.storiesVisible!==false,
-      stories:list(c.stories,12).filter(story=>story&&['product','category','catalog'].includes(story.kind)).map(story=>({
-        title:short(story.title,45),kind:story.kind,target:short(story.target,100),image:photo(story.image),visible:story.visible!==false
+      hiddenCategories:list(c.categoryCards,80).filter(card=>card?.visible===false).map(card=>short(card.id,100)),
+      stories:list(c.stories,12).filter(story=>story&&['product','category','catalog','media'].includes(story.kind)).map(story=>({
+        title:short(story.title,45),kind:story.kind,target:short(story.target,100),image:photo(story.image),video:short(story.video,650),visible:story.visible!==false
       })),
       newProductIds:ids(c.newProductIds),
       recommendedProductIds:ids(c.recommendedProductIds),

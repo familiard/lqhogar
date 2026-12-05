@@ -1,6 +1,6 @@
 import { cargarTienda } from './integracion/control-adapter.js';
 import { contenidoLocal } from './catalogo-local.js';
-import {createStorefront} from './hogar-tienda.js';
+import {categoryKey,createStorefront,primaryCategories} from './hogar-tienda.js';
 import {clearOrderRequest, hogarOrderAmount, hogarWhatsApp, registerHogarOrder} from './integracion/pedido-hogar.js';
 let products=[],categories=[],contenido=contenidoLocal,updatedAt=null,loaded=false;
 
@@ -8,8 +8,9 @@ const $=id=>document.getElementById(id), $all=s=>[...document.querySelectorAll(s
 const hogarPayment = Object.freeze({alias:'tiendalaquena',holder:'RODRIGUEZ Ana Esther'});
 const normalizeSearch = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR');
 function storePhone(){
- const digits=String(contenido.tienda?.whatsapp||'').replace(/\D/g,'');
- return /^\d{10,15}$/.test(digits)?digits:'';
+ const raw=String(contenido.tienda?.whatsapp||'').replace(/\D/g,'').replace(/^00/,'');
+ const national=raw.replace(/^549(?=\d{10}$)|^54(?=[0-9]{10,13}$)/,'').replace(/^0/,'').replace(/^297515(?=\d{6}$)/,'2975');
+ return /^\d{10}$/.test(national)?'549'+national:'5492975811017';
 }
 function consult(product){
  const phone=storePhone();
@@ -19,7 +20,6 @@ function consult(product){
 }
 const fmt=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2}).format(n);
 const ico=id=>`<svg aria-hidden="true"><use href="assets/icons.svg#${id}"></use></svg>`;
-const normCategory=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es-AR').replace(/[^a-z0-9]+/g,' ').trim();
 function variantsFor(p){const raw=Array.isArray(p.variantes)?p.variantes:[];return raw.length?raw.map((v,i)=>({id:String(v.id||v.sku||('v-'+i)),sku:String(v.sku||''),label:String(v.label||'Única'),stock:v.stock==null?null:Math.max(0,Number(v.stock)||0),image:String(v.image||''),colorHex:/^#[0-9a-f]{6}$/i.test(String(v.colorHex||''))?String(v.colorHex).toUpperCase():'',colorName:String(v.colorName||''),size:String(v.size||'')})):[{id:'unica',sku:'',label:'Única',stock:p.stock==null?null:Math.max(0,Number(p.stock)||0),image:''}];}
 function firstVariant(p){return variantsFor(p)[0];}
 function cartVariant(item,p){return variantsFor(p).find(v=>v.id===String(item.variantId||''))||(variantsFor(p).length===1?firstVariant(p):null);}
@@ -85,13 +85,13 @@ function selectCategory(id){setFilter(id);goTo('productos');}
 function renderProducts(){
  storefront.refreshSelection();
  document.body.classList.toggle('shop-filtering',Boolean(cat||search));
- const show=products.filter(p=>(!cat||normCategory(p.category)===normCategory(cat))&&
+ const show=products.filter(p=>(!cat||categoryKey(p.category)===categoryKey(cat))&&
    (!search||normalizeSearch([p.name,p.desc,p.id,p.category,...(p.aliases||[])].join(' ')).includes(search)));
  if(sort==='az')show.sort((a,b)=>a.name.localeCompare(b.name,'es-AR'));
  if(sort==='asc'||sort==='desc')show.sort((a,b)=>
    (a.price==null)!==(b.price==null)?Number(a.price==null)-Number(b.price==null):
    (sort==='desc'?-1:1)*(Number(a.price)-Number(b.price)));
- const label=categories.find(c=>c[0]===cat)?.[1]||cat;
+ const label=primaryCategories.find(c=>c[0]===cat)?.[1]||categories.find(c=>categoryKey(c[0])===cat)?.[1]||cat;
  $('catalogTitle').textContent=search?'Resultados de búsqueda':cat?label:'Todos los productos';
  const activeFilter=$('lq-active-filter');
  activeFilter.hidden=!cat&&!search;
@@ -176,7 +176,7 @@ function detail(id){
  variantSelect.onchange=update;
  const help=make('button','btn outline wide','Consultar por WhatsApp');help.type='button';help.onclick=()=>consult(product);
  info.append(qtyLabel,quantity,purchase,help);
- const related=products.filter(item=>item.id!==product.id&&normCategory(item.category)===normCategory(product.category)).slice(0,4);
+ const related=products.filter(item=>item.id!==product.id&&categoryKey(item.category)===categoryKey(product.category)).slice(0,4);
  wrap.append(gallery,info);modal.replaceChildren(wrap);
  if(related.length){
    const extra=make('section','shop-related');extra.append(make('h3','','También te puede gustar'));
@@ -360,7 +360,7 @@ function updateVipExperience(forceForm=false){
  }
 }
 function syncVipDelivery(){const required=$('vipEntrega').value==='Entrega a coordinar';$('vipAddressWrap').hidden=!required;$('vipDireccion').required=required;}
-$('vipOpen').onclick=()=>{$('vipOrderHistory').hidden=true;fillVipForm();updateVipExperience(false);close('shopMenu');open('vipDialog')};
+$('vipOpen').onclick=$('dockVip').onclick=()=>{$('vipOrderHistory').hidden=true;fillVipForm();updateVipExperience(false);close('shopMenu');open('vipDialog')};
 $('vipMyOrders').onclick=()=>{$('vipOrderHistory').hidden=false;renderVipOrders();$('vipOrderHistory').scrollIntoView({block:'nearest',behavior:'smooth'})};
 $('vipOrderBack').onclick=()=>{$('vipOrderHistory').hidden=true;};
 $('vipNewOrder').onclick=()=>{close('vipDialog');$('vipOrderHistory').hidden=true;if($('send').dataset.registered==='yes'){cart=[];save();$('send').dataset.registered='no';refCode='';}showCatalog();};
@@ -460,7 +460,7 @@ function updateContact(){
      }catch{}
    }else if(/^@?[\w.-]{1,80}$/.test(value))href='https://www.'+domain+'/'+(network==='tiktok'?'@':'')+value.replace(/^@/,'');
    if(!href)continue;
-   const link=document.createElement('a');link.className='shop-icon';link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+   const link=document.createElement('a');link.className='shop-icon shop-social-'+network;link.href=href;link.target='_blank';link.rel='noopener noreferrer';
    link.setAttribute('aria-label',network);link.innerHTML=ico(symbol);social.append(link);
  }
  const other=contenido.tienda?.otherLink;

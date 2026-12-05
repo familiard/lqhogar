@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="style.css?v=31">
   <link rel="stylesheet" href="lq-vip-v14.css?v=14">
   <link rel="stylesheet" href="ruta-compra.css?v=3">
-  <link rel="stylesheet" href="hogar-tienda.css?v=33">
+  <link rel="stylesheet" href="hogar-tienda.css?v=34">
 </head>
 <body class="hogar-tienda">
 <a class="skip-link" href="#productos">Ir al catálogo</a>
@@ -67,7 +67,7 @@
 <nav class="shop-dock" aria-label="Navegación principal">
   <div class="shop-dock-grid">
     <button type="button" id="dockHome" aria-current="page"><span><svg aria-hidden="true"><use href="assets/icons.svg#house"></use></svg></span>Inicio</button>
-    <button type="button" id="dockVideos"><span><svg aria-hidden="true"><use href="assets/icons.svg#play"></use></svg></span>Videos</button>
+    <button type="button" id="dockVip"><span><svg aria-hidden="true"><use href="assets/icons.svg#crown"></use></svg></span>Acceso VIP</button>
     <button type="button" id="openCart" aria-label="Carrito"><span><svg aria-hidden="true"><use href="assets/icons.svg#cart"></use></svg><b id="count" hidden>0</b></span>Carrito</button>
     <button type="button" id="dockFavorites"><span><svg aria-hidden="true"><use href="assets/icons.svg#heart"></use></svg></span>Favoritos</button>
   </div>
@@ -85,6 +85,20 @@
   </div>
 </dialog>
 <dialog class="dialog narrow shop-sheet" id="shopMore" aria-labelledby="shopMoreHeading"><div class="modal-head"><h2 id="shopMoreHeading">Categorías</h2><button type="button" class="close" data-close="shopMore" aria-label="Cerrar">×</button></div><div id="shopMoreList" class="shop-menu-links"></div></dialog>
+<dialog class="shop-story-viewer" id="storyViewer" aria-labelledby="storyTitle">
+  <div id="storyProgress" class="shop-story-progress" aria-hidden="true"></div>
+  <header class="shop-story-header">
+    <div><h2 id="storyTitle"></h2><span id="storyPosition"></span></div>
+    <button type="button" id="storyPause">Pausar</button>
+    <button type="button" data-close="storyViewer" aria-label="Cerrar historias">×</button>
+  </header>
+  <div id="storyMedia" class="shop-story-media"></div>
+  <footer class="shop-story-controls">
+    <button type="button" id="storyPrevious" aria-label="Historia anterior">‹</button>
+    <button type="button" id="storyAction">Ver productos</button>
+    <button type="button" id="storyNext" aria-label="Historia siguiente">›</button>
+  </footer>
+</dialog>
 <dialog class="dialog shop-sheet" id="shopFavorites" aria-labelledby="shopFavoriteTitle"><div class="modal-head"><h2 id="shopFavoriteTitle">Favoritos</h2><button type="button" class="close" data-close="shopFavorites" aria-label="Cerrar">×</button></div><div class="shop-products shop-dialog-grid" id="shopFavoritesGrid"></div><p class="shop-empty" id="shopFavoritesEmpty">Guardá los productos que te gusten tocando el corazón.</p></dialog>
 <dialog class="dialog shop-sheet" id="shopVideo" aria-labelledby="shopVideoTitle"><div class="modal-head"><h2 id="shopVideoTitle">Videos</h2><button type="button" class="close" data-close="shopVideo" aria-label="Cerrar">×</button></div><div class="shop-videos" id="shopVideoGrid"></div><p class="shop-empty" id="shopVideoEmpty">Todavía no hay videos publicados.</p></dialog>
 <dialog class="dialog shop-sheet shop-zoom" id="shopZoom" aria-label="Foto ampliada"><button type="button" class="close" data-close="shopZoom" aria-label="Cerrar">×</button><img id="shopZoomImage" alt=""></dialog>
@@ -134,7 +148,7 @@
 <noscript><p>Activá JavaScript para consultar el catálogo y registrar pedidos.</p></noscript>
 <script src="lq-public-config.js"></script>
 <script src="lq-published.js"></script>
-<script type="module" src="app.js?v=33"></script>
+<script type="module" src="app.js?v=34"></script>
 <script defer src="pwa-install.js?v=31"></script>
 </body>
 </html>

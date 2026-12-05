@@ -1,8 +1,19 @@
 import { catalogPhoto } from './integracion/catalogo-hogar.js';
+import { createStories } from './historias.js';
 
 const $ = id => document.getElementById(id);
 const money = new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS', maximumFractionDigits:2 });
 export const normalized = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+export const primaryCategories=[
+ ['cocina','Cocina','chef-hat'],['bano','Baño','bath'],['limpieza','Limpieza','sparkles'],
+ ['decoracion','Decoración','lamp'],['electronicos','Electrónicos','plug'],['navidad','Navidad','tree']
+];
+export function categoryKey(value){
+  const key=normalized(value);
+  if(['electronico','electronica','electronicos','tecnologia','tecnologia y electronicos'].includes(key))return 'electronicos';
+  if(key==='navidenos'||key==='navidena')return 'navidad';
+  return key;
+}
 const pretty = value => String(value || '').trim().replace(/^./u, c => c.toLocaleUpperCase('es-AR'));
 const allowedIcon = /^[a-z-]+$/;
 export const icon = name => allowedIcon.test(name) ? `<svg aria-hidden="true"><use href="assets/icons.svg#${name}"></use></svg>` : '';
@@ -43,6 +54,7 @@ const productIds = (value,products) => {
 };
 
 export function createStorefront({ getState, variants, add, detail, selectCategory, allProducts, home, showEditorial, show, hide, notify, whatsapp }) {
+  const drawStories=createStories({picture,safeMedia,safeVideo,show,hide});
   const favoritesKey='laquena-hogar-favoritos-v1';
   let ids=[];
   try{const saved=JSON.parse(localStorage.getItem(favoritesKey)||'[]'); if(Array.isArray(saved))ids=saved.filter(x=>typeof x==='string');}catch{}
@@ -109,33 +121,47 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
   function refreshSelection() {
     const category=getState().cat;
     for(const node of document.querySelectorAll('[data-category]')){
-      node.setAttribute('aria-pressed',String(node.dataset.category===category));
+      node.setAttribute('aria-pressed',String(categoryKey(node.dataset.category)===categoryKey(category)));
     }
   }
   function drawCategories() {
-    const {products,categories}=getState();
-    const sorted=categories.filter(([id])=>products.some(p=>normalized(p.category)===normalized(id)));
+    const {categories,contenido}=getState();
+    const hidden=new Set((contenido.editorial?.hiddenCategories||[]).map(categoryKey));
+    const featured=new Map(primaryCategories.filter(([id])=>!hidden.has(id)).map(category=>[category[0],category]));
     const tabs=$('shopTabs'),chips=$('chips'),list=$('shopMoreList');
     tabs.replaceChildren();
     chips.replaceChildren();
     list.replaceChildren();
-    tabs.append(button('Inicio','shop-tab shop-tab-home',home));
-    tabs.firstElementChild.dataset.category='';
-    for(const [id,label,_,image] of sorted){
-      const pick=()=>chooseCategory(id);
-      const title=pretty(label);
-      const nav=button(title,'shop-tab',pick);nav.dataset.category=id;
-      const first=products.find(p=>normalized(p.category)===normalized(id));
-      const tile=button('','shop-category',pick);tile.dataset.category=id;
-      tile.append(picture(image||first.img),element('span','',title));
-      const more=button(title,'',pick);
-      if(sorted.slice(0,5).some(c=>c[0]===id))tabs.append(nav);
-      chips.append(tile);
-      list.append(more);
+    function categoryButton(label,symbol,action,className){
+      const node=button('',className,action);
+      node.innerHTML=icon(symbol);
+      node.append(element('span','',label));
+      return node;
     }
-    if(sorted.length)tabs.append(button('Más','shop-tab shop-tab-more',()=>show('shopMore')));
-    $('categorias').hidden=!sorted.length;
-    $('shopMoreCategories').hidden=!sorted.length;
+    const makeTab=(id,label,symbol,action=()=>chooseCategory(id))=>{
+      const nav=categoryButton(label,symbol,action,'shop-tab');
+      nav.dataset.category=id;tabs.append(nav);
+    };
+    makeTab('','Inicio','house',home);
+    for(const [id,label,symbol] of featured.values())makeTab(id,label,symbol);
+    tabs.append(categoryButton('Más','dots',()=>show('shopMore'),'shop-tab shop-tab-more'));
+    const seen=new Set();
+    for(const [id,label,symbol,image] of categories){
+      const key=categoryKey(id);
+      if(hidden.has(key)||seen.has(key))continue;
+      seen.add(key);
+      const pick=()=>chooseCategory(key), name=featured.get(key)?.[1]||pretty(label);
+      const tile=button('','shop-category',pick);tile.dataset.category=key;
+      tile.append(picture(image),element('span','',name));
+      chips.append(tile);
+      list.append(categoryButton(name,featured.get(key)?.[2]||symbol,pick,'shop-more-category'));
+    }
+    for(const [id,label,symbol] of featured.values()){
+      if(!seen.has(id))list.append(categoryButton(label,symbol,()=>chooseCategory(id),'shop-more-category'));
+    }
+    list.append(categoryButton('Todos los productos','package',()=>{hide('shopMore');allProducts();},'shop-more-category'));
+    $('categorias').hidden=!seen.size;
+    $('shopMoreCategories').hidden=false;
     refreshSelection();
   }
   function sliderState(index){
@@ -246,33 +272,24 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
       if(rules.length){
         for(const rule of rules){
           if(!rule.visible||!rule.title)continue;
-          if(rule.kind==='catalog'){
-            stories.push({label:rule.title,image:rule.image||contenido.medios?.banner,go:allProducts});
-          }else if(rule.kind==='product'){
-            const item=productIds([rule.target],products)[0];
-            if(item)stories.push({label:rule.title,image:rule.image||item.img,go:()=>detail(item.id)});
-          }else if(rule.kind==='category'){
-            const category=getState().categories.find(([id])=>normalized(id)===normalized(rule.target));
-            if(category)stories.push({label:rule.title,image:rule.image||category[3],go:()=>chooseCategory(category[0])});
-          }
+          const item=rule.kind==='product'?productIds([rule.target],products)[0]:null;
+          const category=rule.kind==='category'?getState().categories.find(([id])=>categoryKey(id)===categoryKey(rule.target)):null;
+          const go=item?()=>detail(item.id):category?()=>chooseCategory(category[0]):rule.kind==='catalog'?allProducts:null;
+          stories.push({
+            label:rule.title,image:rule.image||item?.img||category?.[3]||(rule.kind==='catalog'?contenido.medios?.banner:''),
+            video:rule.video||item?.video,go,action:item?'Ver producto':category?'Ver categoría':'Ver productos'
+          });
         }
       }else{
-        if(newer[0])stories.push({label:'Novedades',image:newer[0].img,go:()=>jump('shopNew')});
+        if(newer[0])stories.push({label:'Novedades',image:newer[0].img,video:newer[0].video,go:()=>jump('shopNew')});
         const featuredOffer=offers.find(o=>safeMedia(o.image||o.imagen)||productIds(o.productIds,products).length);
         if(discounted[0])stories.push({label:'Ofertas',image:discounted[0].img,go:()=>jump('ofertas')});
-        else if(featuredOffer)stories.push({label:'Ofertas',image:featuredOffer.image||featuredOffer.imagen||productIds(featuredOffer.productIds,products)[0]?.img,go:()=>jump('shopOffer'+offers.indexOf(featuredOffer))});
+        else if(featuredOffer)stories.push({label:'Ofertas',image:featuredOffer.image||featuredOffer.imagen||productIds(featuredOffer.productIds,products)[0]?.img,video:featuredOffer.video,go:()=>jump('shopOffer'+offers.indexOf(featuredOffer))});
         if(recommended[0]||featured[0])stories.push({label:'Recomendados',image:(recommended[0]||featured[0]).img,go:()=>jump(recommended.length?'shopRecommended':'shopDiscover')});
-        for(const product of products.slice(0,7))stories.push({label:product.name,image:product.img,go:()=>detail(product.id)});
+        for(const product of products.slice(0,7))stories.push({label:product.name,image:product.img,video:product.video,action:'Ver producto',go:()=>detail(product.id)});
       }
     }
-    $('shopStories').replaceChildren(...stories.map(({label,image,go})=>{
-      const item=button('','shop-story',go);
-      item.setAttribute('aria-label',label);
-      item.append(element('span','shop-story-round'),element('span','shop-story-label',label));
-      item.firstElementChild.append(picture(image));
-      return item;
-    }));
-    $('shopStories').hidden=!stories.length;
+    drawStories(stories);
   }
   function openVideos(selected='') {
     const {offers,contenido,products}=campaigns();
@@ -316,14 +333,13 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
   }
   $('allCats').onclick=allProducts;
   $('dockHome').onclick=home;
-  $('dockVideos').onclick=()=>openVideos();
   $('dockFavorites').onclick=()=>{renderFavorites();show('shopFavorites');};
   $('topContact').onclick=whatsapp;
-  for(const [dialog,dock] of [['shopFavorites','dockFavorites'],['shopVideo','dockVideos'],['cart','openCart'],['checkout','openCart']]){
+  for(const [dialog,dock] of [['shopFavorites','dockFavorites'],['vipDialog','dockVip'],['cart','openCart'],['checkout','openCart']]){
     const node=$(dialog);
     const observer=new MutationObserver(()=>{
       if(node.open)selectionTab(dock);
-      else if(!document.querySelector('#shopFavorites[open],#shopVideo[open],#cart[open],#checkout[open]'))selectionTab('dockHome');
+      else if(!document.querySelector('#shopFavorites[open],#vipDialog[open],#cart[open],#checkout[open]'))selectionTab('dockHome');
     });
     observer.observe(node,{attributes:true,attributeFilter:['open']});
   }

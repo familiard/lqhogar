@@ -8,6 +8,14 @@ export const primaryCategories=[
  ['cocina','Cocina','chef-hat'],['bano','Baño','bath'],['limpieza','Limpieza','sparkles'],
  ['decoracion','Decoración','lamp'],['electronicos','Electrónicos','plug'],['navidad','Navidad','tree']
 ];
+const categoryPhotos={
+  cocina:'assets/producto-2.webp',
+  bano:'assets/producto-4.webp',
+  limpieza:'assets/inventario/LH-0047.jpg',
+  decoracion:'assets/categoria-decoracion.webp',
+  electronicos:'assets/producto-5.webp',
+  navidad:'assets/categoria-navidad.webp'
+};
 export function categoryKey(value){
   const key=normalized(value);
   if(['electronico','electronica','electronicos','tecnologia','tecnologia y electronicos'].includes(key))return 'electronicos';
@@ -128,39 +136,35 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
     const {categories,contenido}=getState();
     const hidden=new Set((contenido.editorial?.hiddenCategories||[]).map(categoryKey));
     const featured=new Map(primaryCategories.filter(([id])=>!hidden.has(id)).map(category=>[category[0],category]));
-    const tabs=$('shopTabs'),chips=$('chips'),list=$('shopMoreList');
-    tabs.replaceChildren();
+    const chips=$('chips'), list=$('shopMoreList');
     chips.replaceChildren();
     list.replaceChildren();
-    function categoryButton(label,symbol,action,className){
-      const node=button('',className,action);
-      node.innerHTML=icon(symbol);
-      node.append(element('span','',label));
-      return node;
+    const tiles=new Map();
+    for(const entry of categories){
+      const id=categoryKey(entry[0]);
+      if(!hidden.has(id)&&!tiles.has(id))tiles.set(id,entry);
     }
-    const makeTab=(id,label,symbol,action=()=>chooseCategory(id))=>{
-      const nav=categoryButton(label,symbol,action,'shop-tab');
-      nav.dataset.category=id;tabs.append(nav);
-    };
-    makeTab('','Inicio','house',home);
-    for(const [id,label,symbol] of featured.values())makeTab(id,label,symbol);
-    tabs.append(categoryButton('Más','dots',()=>show('shopMore'),'shop-tab shop-tab-more'));
-    const seen=new Set();
-    for(const [id,label,symbol,image] of categories){
-      const key=categoryKey(id);
-      if(hidden.has(key)||seen.has(key))continue;
-      seen.add(key);
-      const pick=()=>chooseCategory(key), name=featured.get(key)?.[1]||pretty(label);
-      const tile=button('','shop-category',pick);tile.dataset.category=key;
-      tile.append(picture(image),element('span','',name));
-      chips.append(tile);
-      list.append(categoryButton(name,featured.get(key)?.[2]||symbol,pick,'shop-more-category'));
+    function makeTile(id,label,source){
+      const tile=button('','shop-category',()=>chooseCategory(id));tile.dataset.category=id;
+      tile.append(picture(source),element('span','',label));chips.append(tile);
+    }
+    function makeEntry(id,label,symbol,action=()=>chooseCategory(id)){
+      const node=button('','shop-more-category',action);
+      node.innerHTML=icon(symbol);
+      node.append(element('span','',label));list.append(node);
     }
     for(const [id,label,symbol] of featured.values()){
-      if(!seen.has(id))list.append(categoryButton(label,symbol,()=>chooseCategory(id),'shop-more-category'));
+      const customImage=tiles.get(id)?.[4];
+      makeTile(id,label,customImage||categoryPhotos[id]);
+      makeEntry(id,label,symbol);
     }
-    list.append(categoryButton('Todos los productos','package',()=>{hide('shopMore');allProducts();},'shop-more-category'));
-    $('categorias').hidden=!seen.size;
+    for(const [id,[,label,symbol,image]] of tiles){
+      if(featured.has(id))continue;
+      if(!featured.size)makeTile(id,pretty(label),image);
+      makeEntry(id,pretty(label),symbol);
+    }
+    makeEntry('', 'Todos los productos','package',()=>{hide('shopMore');allProducts();});
+    $('categorias').hidden=!chips.children.length;
     $('shopMoreCategories').hidden=false;
     refreshSelection();
   }
@@ -252,12 +256,6 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
 
     const newer=productIds(contenido.editorial?.newProductIds,products);
     const recommended=productIds(contenido.editorial?.recommendedProductIds,products);
-    const featured=products.filter(product=>!recommended.includes(product)).slice(0,4);
-    const solutions=productIds(contenido.editorial?.solutionProductIds,products);
-    for(const [id,prods] of [['shopDiscover',featured],['shopRecommended',recommended],['shopNew',newer],['shopSolutions',solutions]]){
-      $(id).hidden=!prods.length;
-      $(id+'Grid').replaceChildren(...prods.slice(0,8).map(p=>card(p)));
-    }
     const discounted=products.filter(product=>product.regularPrice);
     const hasOffers=offers.length>0||discounted.length>0;
     $('ofertas').hidden=!hasOffers;
@@ -281,11 +279,11 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
           });
         }
       }else{
-        if(newer[0])stories.push({label:'Novedades',image:newer[0].img,video:newer[0].video,go:()=>jump('shopNew')});
+        if(newer[0])stories.push({label:'Novedades',image:newer[0].img,video:newer[0].video,action:'Ver producto',go:()=>detail(newer[0].id)});
         const featuredOffer=offers.find(o=>safeMedia(o.image||o.imagen)||productIds(o.productIds,products).length);
         if(discounted[0])stories.push({label:'Ofertas',image:discounted[0].img,go:()=>jump('ofertas')});
         else if(featuredOffer)stories.push({label:'Ofertas',image:featuredOffer.image||featuredOffer.imagen||productIds(featuredOffer.productIds,products)[0]?.img,video:featuredOffer.video,go:()=>jump('shopOffer'+offers.indexOf(featuredOffer))});
-        if(recommended[0]||featured[0])stories.push({label:'Recomendados',image:(recommended[0]||featured[0]).img,go:()=>jump(recommended.length?'shopRecommended':'shopDiscover')});
+        if(recommended[0])stories.push({label:'Recomendados',image:recommended[0].img,video:recommended[0].video,action:'Ver producto',go:()=>detail(recommended[0].id)});
         for(const product of products.slice(0,7))stories.push({label:product.name,image:product.img,video:product.video,action:'Ver producto',go:()=>detail(product.id)});
       }
     }
@@ -331,7 +329,7 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
       else{if(target==='como-comprar')$(target).open=true;jump(target);}
     };
   }
-  $('allCats').onclick=allProducts;
+  $('allCats').onclick=()=>show('shopMore');
   $('dockHome').onclick=home;
   $('dockFavorites').onclick=()=>{renderFavorites();show('shopFavorites');};
   $('topContact').onclick=whatsapp;
@@ -345,9 +343,7 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
   }
   const reset=()=>{
     goSlide(0);
-    $('shopTabs').scrollLeft=0;
     $('shopStories').scrollLeft=0;
-    $('chips').scrollLeft=0;
   };
   return {card,drawCategories,drawEditorial,refreshSelection,reset};
 }

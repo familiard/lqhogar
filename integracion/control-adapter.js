@@ -15,7 +15,7 @@ function categoryCards(products,content){
     if(categories.has(key))continue;
     const rule=metadata.find(card=>normalize(card.id)===key);
     if(rule?.visible===false)continue;
-    categories.set(key,[item.category,short(rule?.name,55)||labels.get(key)||item.category,'package',photo(rule?.image)||item.img]);
+    categories.set(key,[item.category,short(rule?.name,55)||labels.get(key)||item.category,'package',photo(rule?.image)||item.img,photo(rule?.image)]);
   }
   const first=['cocina','bazar','bano','organizacion','decoracion','hogar'];
   const order=new Map([...metadata.map(card=>normalize(card.id)),...first.filter(id=>!metadata.some(c=>normalize(c.id)===id))].map((key,index)=>[key,index]));

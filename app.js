@@ -12,6 +12,7 @@ function storePhone(){
  const national=raw.replace(/^549(?=\d{10}$)|^54(?=[0-9]{10,13}$)/,'').replace(/^0/,'').replace(/^297515(?=\d{6}$)/,'2975');
  return /^\d{10}$/.test(national)?'549'+national:'5492975811017';
 }
+const groupRequest=(name='')=>'https://wa.me/'+storePhone()+'?text='+encodeURIComponent('Hola, quiero sumarme al grupo VIP de La Queña Hogar.'+(name?' Soy '+name+'.':''));
 function consult(product){
  const phone=storePhone();
  if(!phone){notify('El WhatsApp de la tienda no está disponible.');return;}
@@ -355,7 +356,7 @@ function updateVipExperience(forceForm=false){
    welcome.textContent=`Acceso VIP activo · ${fullName}`;
    const wa=storePhone();
    $('vipGroupJoin').hidden=!wa;
-   $('vipGroupJoin').href=`https://wa.me/${wa}?text=${encodeURIComponent('Hola, quiero sumarme al grupo VIP de LA QUEÑA HOGAR. Soy '+fullName)}`;
+   $('vipGroupJoin').href=groupRequest(fullName);
    syncVipGift();
  }
 }
@@ -439,8 +440,9 @@ $('registerOrder').addEventListener('click',async()=>{
 });
 
 const social=$('lq-social-links');
-const networks={facebook:'facebook',instagram:'instagram',tiktok:'tiktok',whatsapp:'whatsapp-brand'};
+const networks={facebook:'facebook',instagram:'instagram',tiktok:'tiktok',whatsapp:''};
 function updateContact(){
+ $('footerVipJoin').href=groupRequest();
  social.replaceChildren();
  const logo=document.querySelector('.shop-brand img');
  logo.onerror=()=>{logo.onerror=null;logo.src='assets/logo-mark.webp';};
@@ -461,7 +463,7 @@ function updateContact(){
    }else if(/^@?[\w.-]{1,80}$/.test(value))href='https://www.'+domain+'/'+(network==='tiktok'?'@':'')+value.replace(/^@/,'');
    if(!href)continue;
    const link=document.createElement('a');link.className='shop-icon shop-social-'+network;link.href=href;link.target='_blank';link.rel='noopener noreferrer';
-   link.setAttribute('aria-label',network);link.innerHTML=ico(symbol);social.append(link);
+   link.setAttribute('aria-label',network);link.innerHTML=network==='whatsapp'?'<img src="assets/whatsapp-logo.svg" alt="" width="25" height="25">':ico(symbol);social.append(link);
  }
  const other=contenido.tienda?.otherLink;
  try{

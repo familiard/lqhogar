@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="style.css?v=31">
   <link rel="stylesheet" href="lq-vip-v14.css?v=14">
   <link rel="stylesheet" href="ruta-compra.css?v=3">
-  <link rel="stylesheet" href="hogar-tienda.css?v=34">
+  <link rel="stylesheet" href="hogar-tienda.css?v=35">
 </head>
 <body class="hogar-tienda">
 <a class="skip-link" href="#productos">Ir al catálogo</a>
@@ -27,10 +27,9 @@
       <input id="search" type="search" placeholder="¿Qué estás buscando?" aria-label="Buscar productos" autocomplete="off">
       <button type="submit" aria-label="Buscar"><svg aria-hidden="true"><use href="assets/icons.svg#search"></use></svg></button>
     </form>
-    <button type="button" class="shop-icon shop-contact" id="topContact" aria-label="Consultar por WhatsApp"><svg aria-hidden="true"><use href="assets/icons.svg#whatsapp-brand"></use></svg></button>
+    <button type="button" class="shop-icon shop-contact" id="topContact" aria-label="Consultar por WhatsApp"><img src="assets/whatsapp-logo.svg" alt="" width="25" height="25"></button>
   </div>
   <div class="shop-wrap shop-stories" id="shopStories" aria-label="Novedades e ideas"></div>
-  <nav class="shop-wrap shop-tabs" aria-label="Comprar por categoría" id="shopTabs"></nav>
 </header>
 <main class="shop-wrap shop-main" id="shopMain">
   <section id="banner" class="shop-banner" aria-label="Campañas y novedades" aria-roledescription="carrusel">
@@ -38,14 +37,10 @@
     <div class="shop-slide-controls" id="shopSlideControls"></div>
   </section>
   <section id="categorias" class="shop-section" aria-labelledby="shopCategoryTitle" hidden>
-    <div class="shop-heading"><h2 id="shopCategoryTitle">Categorías recomendadas</h2><button type="button" class="shop-text-button" id="allCats">Ver todo <span aria-hidden="true">→</span></button></div>
-    <div class="shop-category-flow" id="chips"></div>
+    <div class="shop-heading"><h2 id="shopCategoryTitle">Comprar por categoría</h2><button type="button" class="shop-text-button" id="allCats">Ver todas las categorías</button></div>
+    <nav class="shop-category-flow" id="chips" aria-label="Categorías principales"></nav>
   </section>
-  <section id="shopDiscover" class="shop-section" hidden><div class="shop-heading"><h2>Te va a encantar</h2></div><div class="shop-products shop-featured" id="shopDiscoverGrid"></div></section>
-  <section id="shopRecommended" class="shop-section" hidden><div class="shop-heading"><h2>Productos recomendados</h2></div><div class="shop-products shop-featured" id="shopRecommendedGrid"></div></section>
-  <section id="shopNew" class="shop-section" hidden><div class="shop-heading"><h2>Nuevos ingresos</h2></div><div class="shop-products shop-featured" id="shopNewGrid"></div></section>
   <section id="ofertas" class="shop-section" hidden><div class="shop-heading"><h2>Ofertas especiales</h2></div><div id="lq-offer-types" class="shop-offers"></div><div id="shopDiscounts" class="shop-products" hidden></div></section>
-  <section id="shopSolutions" class="shop-section" hidden><div class="shop-heading"><h2>Soluciones para tu hogar</h2></div><div class="shop-products shop-featured" id="shopSolutionsGrid"></div></section>
   <section id="productos" class="shop-section shop-catalog" aria-labelledby="catalogTitle">
     <div class="shop-heading"><div><h2 id="catalogTitle">Todos los productos</h2><p id="resultCount" role="status">Cargando productos…</p></div>
     <select id="sort" aria-label="Ordenar productos"><option value="default">Ordenar</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option><option value="az">Nombre A–Z</option></select></div>
@@ -54,9 +49,14 @@
     <p id="noProducts" class="shop-empty" hidden>No encontramos productos. Probá otra búsqueda o categoría.</p>
     <button id="lq-show-all" type="button" class="shop-text-button shop-more" hidden>Ver más productos</button>
   </section>
-  <details class="shop-help" id="como-comprar"><summary>Cómo comprar</summary><p>Agregá tus productos al carrito, completá tus datos y elegí retiro o envío. Registrá el pedido y continuá por WhatsApp para coordinar con la tienda.</p></details>
 </main>
 <footer id="contacto" class="shop-footer">
+  <div class="shop-wrap shop-order-info">
+    <article><svg aria-hidden="true"><use href="assets/icons.svg#map-pin"></use></svg><div><h2>Envíos</h2><p>Retiro o entrega a coordinar</p></div></article>
+    <article><svg aria-hidden="true"><use href="assets/icons.svg#credit-card"></use></svg><div><h2>Pagos</h2><p>Transferencia o efectivo</p></div></article>
+    <article><img src="assets/whatsapp-logo.svg" alt="" width="25" height="25"><div><h2>Grupo VIP de WhatsApp</h2><a id="footerVipJoin" class="shop-text-button" target="_blank" rel="noopener noreferrer">Pedí la invitación</a></div></article>
+  </div>
+  <div class="shop-wrap shop-footer-help"><details class="shop-help" id="como-comprar"><summary>Cómo comprar</summary><p>Agregá tus productos al carrito, completá tus datos y elegí retiro o envío. Registrá el pedido y continuá por WhatsApp para coordinar con la tienda.</p></details></div>
   <div class="shop-wrap shop-footer-inner">
     <div><strong>LA QUEÑA HOGAR</strong><p>Puerto Deseado, Santa Cruz</p><button id="privacy" type="button" class="shop-text-button">Privacidad</button></div>
     <div class="shop-network"><a href="https://lqropa.netlify.app/">La Queña Ropa Infantil <svg aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a><a href="https://lqmayor.netlify.app/">La Queña Mayorista <svg aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a></div>
@@ -148,7 +148,7 @@
 <noscript><p>Activá JavaScript para consultar el catálogo y registrar pedidos.</p></noscript>
 <script src="lq-public-config.js"></script>
 <script src="lq-published.js"></script>
-<script type="module" src="app.js?v=34"></script>
+<script type="module" src="app.js?v=35"></script>
 <script defer src="pwa-install.js?v=31"></script>
 </body>
 </html>

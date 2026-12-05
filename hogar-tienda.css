@@ -135,23 +135,52 @@ body.hogar-tienda {
 .shop-text-button {
   background:none;border:0;color:var(--shop-green);font-weight:740;font-size:.82rem;min-height:39px;padding:4px;
 }
-.shop-category-flow { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
-.shop-category {
-  position:relative;min-width:0;display:grid;grid-template-rows:auto 1fr;overflow:hidden;
-  border:1px solid var(--shop-line);border-radius:15px;padding:0;background:var(--shop-paper);
-  color:var(--shop-ink);text-align:left;font-weight:740;transition:border-color .18s,box-shadow .18s;
+.shop-category-flow {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,142px),1fr));
+  gap:8px;
+  max-width:940px;
 }
-.shop-category img { display:block;width:100%;aspect-ratio:1.55;object-fit:cover;background:#eddfd2; }
-.shop-category span { font-size:clamp(.93rem,3vw,1.1rem);padding:9px 11px;overflow-wrap:anywhere; }
-.shop-category:hover,.shop-category[aria-pressed="true"] { border-color:#718671;box-shadow:0 3px 12px #314e3021; }
-.shop-category[aria-pressed="true"] span { background:#e7eee2; }
+.shop-category {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  min-height:58px;
+  padding:6px 8px;
+  background:var(--shop-paper);
+  border:1px solid var(--shop-line);
+  border-radius:11px;
+  color:var(--shop-ink);
+  text-align:left;
+  font-weight:730;
+  transition:background .18s,border-color .18s;
+}
+.shop-category img {
+  display:block;
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  object-fit:contain;
+  border-radius:7px;
+  background:#f1ebe1;
+}
+.shop-category span {
+  min-width:0;
+  overflow-wrap:anywhere;
+  font-size:.84rem;
+  line-height:1.2;
+}
+.shop-category:hover { border-color:#9cae98; }
+.shop-category[aria-pressed="true"] { border-color:#77937b;background:#e7eee2;color:#284b35; }
 .shop-category:focus-visible { outline:2px solid #355a40;outline-offset:2px; }
-#categorias .shop-heading { flex-wrap:wrap;align-items:center;gap:2px 9px; }
-@media(min-width:760px) {
-  .shop-category-flow { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .shop-category:nth-child(-n+2) { grid-column:span 2; }
-  .shop-category:nth-child(-n+2) img { aspect-ratio:2.65; }
-  .shop-category:nth-child(-n+2) span { font-size:1.17rem; }
+#categorias .shop-heading { flex-wrap:wrap;gap:0 8px;margin-bottom:5px; }
+#categorias .shop-heading h2 { font-size:clamp(1.1rem,3vw,1.35rem); }
+@media(max-width:420px) {
+  .shop-category-flow { grid-template-columns:repeat(2,minmax(0,1fr));gap:7px; }
+  .shop-category { gap:7px;padding-inline:6px; }
+  .shop-category img { flex-basis:36px;width:36px;height:36px; }
+  .shop-category span { font-size:.8rem; }
 }
 .shop-products { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0; }
 .shop-product {
@@ -303,7 +332,6 @@ body.hogar-tienda {
   .shop-product-body { padding:11px; }
   .shop-product-name { font-size:1rem; }
   .shop-price { font-size:1.18rem; }
-  .shop-category-flow { gap:14px; }
 }
 @media (max-width: 360px) {
   .shop-brand { font-size:.93rem;letter-spacing:.035em; }

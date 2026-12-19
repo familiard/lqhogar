@@ -5,17 +5,9 @@ const $ = id => document.getElementById(id);
 const money = new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS', maximumFractionDigits:2 });
 export const normalized = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 export const primaryCategories=[
- ['cocina','Cocina','chef-hat'],['bano','Baño','bath'],['limpieza','Limpieza','sparkles'],
- ['decoracion','Decoración','lamp'],['electronicos','Electrónicos','plug'],['navidad','Navidad','tree']
+ ['cocina','Cocina'],['bano','Baño'],['limpieza','Limpieza'],
+ ['decoracion','Decoración'],['electronicos','Electrónicos'],['navidad','Navidad']
 ];
-const categoryPhotos={
-  cocina:'assets/producto-2.webp',
-  bano:'assets/producto-4.webp',
-  limpieza:'assets/inventario/LH-0047.jpg',
-  decoracion:'assets/categoria-decoracion.webp',
-  electronicos:'assets/producto-5.webp',
-  navidad:'assets/categoria-navidad.webp'
-};
 export function categoryKey(value){
   const key=normalized(value);
   if(['electronico','electronica','electronicos','tecnologia','tecnologia y electronicos'].includes(key))return 'electronicos';
@@ -139,31 +131,25 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
     const chips=$('chips'), list=$('shopMoreList');
     chips.replaceChildren();
     list.replaceChildren();
-    const tiles=new Map();
-    for(const entry of categories){
-      const id=categoryKey(entry[0]);
-      if(!hidden.has(id)&&!tiles.has(id))tiles.set(id,entry);
+    const additional=new Map();
+    for(const [key,label] of categories){
+      const id=categoryKey(key);
+      if(!hidden.has(id)&&!featured.has(id)&&!additional.has(id))additional.set(id,pretty(label));
     }
-    function makeTile(id,label,source){
-      const tile=button('','shop-category',()=>chooseCategory(id));tile.dataset.category=id;
-      tile.append(picture(source),element('span','',label));chips.append(tile);
+    function categoryButton(id,label){
+      const node=button(label,'shop-category',()=>chooseCategory(id));
+      node.dataset.category=id;
+      return node;
     }
-    function makeEntry(id,label,symbol,action=()=>chooseCategory(id)){
-      const node=button('','shop-more-category',action);
-      node.innerHTML=icon(symbol);
-      node.append(element('span','',label));list.append(node);
+    for(const [id,label] of featured.values()){
+      chips.append(categoryButton(id,label));
+      list.append(categoryButton(id,label));
     }
-    for(const [id,label,symbol] of featured.values()){
-      const customImage=tiles.get(id)?.[4];
-      makeTile(id,label,customImage||categoryPhotos[id]);
-      makeEntry(id,label,symbol);
+    for(const [id,label] of additional){
+      if(!featured.size)chips.append(categoryButton(id,label));
+      list.append(categoryButton(id,label));
     }
-    for(const [id,[,label,symbol,image]] of tiles){
-      if(featured.has(id))continue;
-      if(!featured.size)makeTile(id,pretty(label),image);
-      makeEntry(id,pretty(label),symbol);
-    }
-    makeEntry('', 'Todos los productos','package',()=>{hide('shopMore');allProducts();});
+    list.append(button('Todos los productos','shop-category',()=>{hide('shopMore');allProducts();}));
     $('categorias').hidden=!chips.children.length;
     $('shopMoreCategories').hidden=false;
     refreshSelection();

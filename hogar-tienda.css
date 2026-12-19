@@ -136,52 +136,33 @@ body.hogar-tienda {
   background:none;border:0;color:var(--shop-green);font-weight:740;font-size:.82rem;min-height:39px;padding:4px;
 }
 .shop-category-flow {
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(min(100%,142px),1fr));
-  gap:8px;
-  max-width:940px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
 }
 .shop-category {
-  display:flex;
+  display:inline-flex;
   align-items:center;
-  gap:8px;
-  min-width:0;
-  min-height:58px;
-  padding:6px 8px;
+  justify-content:center;
+  min-height:44px;
+  max-width:100%;
+  padding:7px 13px;
   background:var(--shop-paper);
   border:1px solid var(--shop-line);
-  border-radius:11px;
+  border-radius:999px;
   color:var(--shop-ink);
-  text-align:left;
-  font-weight:730;
-  transition:background .18s,border-color .18s;
-}
-.shop-category img {
-  display:block;
-  flex:0 0 42px;
-  width:42px;
-  height:42px;
-  object-fit:contain;
-  border-radius:7px;
-  background:#f1ebe1;
-}
-.shop-category span {
-  min-width:0;
+  text-align:center;
   overflow-wrap:anywhere;
-  font-size:.84rem;
+  font-size:.86rem;
   line-height:1.2;
+  font-weight:730;
+  transition:background .18s,border-color .18s,color .18s;
 }
-.shop-category:hover { border-color:#9cae98; }
-.shop-category[aria-pressed="true"] { border-color:#77937b;background:#e7eee2;color:#284b35; }
+.shop-category:hover { border-color:#77937b;background:#f2f5ed; }
+.shop-category[aria-pressed="true"] { border-color:var(--shop-green);background:var(--shop-green);color:#fff; }
 .shop-category:focus-visible { outline:2px solid #355a40;outline-offset:2px; }
 #categorias .shop-heading { flex-wrap:wrap;gap:0 8px;margin-bottom:5px; }
 #categorias .shop-heading h2 { font-size:clamp(1.1rem,3vw,1.35rem); }
-@media(max-width:420px) {
-  .shop-category-flow { grid-template-columns:repeat(2,minmax(0,1fr));gap:7px; }
-  .shop-category { gap:7px;padding-inline:6px; }
-  .shop-category img { flex-basis:36px;width:36px;height:36px; }
-  .shop-category span { font-size:.8rem; }
-}
 .shop-products { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0; }
 .shop-product {
   position:relative;display:flex;flex-direction:column;border:1px solid var(--shop-line);
@@ -365,7 +346,6 @@ body.hogar-tienda {
 .shop-story-round { background:linear-gradient(135deg,#c98860,#d7b572 46%,#487259); }
 .shop-story.is-seen .shop-story-round { background:#bcb6a8; }
 .shop-story-label { white-space:normal;overflow-wrap:anywhere;line-height:1.25;text-align:center; }
-.shop-menu-links .shop-more-category { display:flex;align-items:center;gap:10px; }
 #topContact,.shop-icon.shop-social-whatsapp { background:#fffdf9;border-color:#cbd9cc; }
 #topContact img,.shop-social-whatsapp img { width:25px;height:25px;object-fit:contain; }
 .shop-order-info { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-block:20px 12px; }

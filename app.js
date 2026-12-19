@@ -1,6 +1,6 @@
 import { cargarTienda } from './integracion/control-adapter.js';
 import { contenidoLocal } from './catalogo-local.js';
-import {categoryKey,createStorefront,primaryCategories} from './hogar-tienda.js';
+import {categoryKey,createStorefront,primaryCategories} from './hogar-tienda.js?v=37';
 import {clearOrderRequest, hogarOrderAmount, hogarWhatsApp, registerHogarOrder} from './integracion/pedido-hogar.js';
 let products=[],categories=[],contenido=contenidoLocal,updatedAt=null,loaded=false;
 

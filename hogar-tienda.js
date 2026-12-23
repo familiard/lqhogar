@@ -5,13 +5,15 @@ const $ = id => document.getElementById(id);
 const money = new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS', maximumFractionDigits:2 });
 export const normalized = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 export const primaryCategories=[
- ['cocina','Cocina'],['bano','Baño'],['limpieza','Limpieza'],
- ['decoracion','Decoración'],['electronicos','Electrónicos'],['navidad','Navidad']
+ ['cocina','Cocina'],['limpieza','Limpieza'],['organizacion','Organización'],
+ ['decoracion','Decoración'],['textiles','Textiles'],['regalos','Regalos']
 ];
 export function categoryKey(value){
   const key=normalized(value);
   if(['electronico','electronica','electronicos','tecnologia','tecnologia y electronicos'].includes(key))return 'electronicos';
   if(key==='navidenos'||key==='navidena')return 'navidad';
+  if(['organizacion del hogar','organizadores'].includes(key))return 'organizacion';
+  if(['textil','blanqueria'].includes(key))return 'textiles';
   return key;
 }
 const pretty = value => String(value || '').trim().replace(/^./u, c => c.toLocaleUpperCase('es-AR'));
@@ -80,7 +82,7 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
     if($('shopFavorites').open)renderFavorites();
     notify(added?'Guardado en favoritos':'Eliminado de favoritos');
   }
-  function card(product, priority=false) {
+  function card(product, priority=false, compact=false) {
     const options=variants(product);
     const available=options.some(v=>v.stock===null||v.stock>0);
     const article=element('article','shop-product');
@@ -103,8 +105,17 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
     const actions=element('div','shop-product-actions');
     const choose=button(options.length>1?'Elegir variante':'Agregar al carrito','shop-cta',()=>options.length>1?detail(product.id):add(product.id,options[0]?.id));
     choose.disabled=!available;
-    actions.append(choose,button('Ver detalles','shop-detail-button',()=>detail(product.id)));
-    body.append(name,pricing,actions);
+    if(compact){
+      article.classList.add('shop-featured-product');
+      choose.setAttribute('aria-label',choose.textContent+' · '+product.name);
+      choose.innerHTML=icon('cart');
+      const purchase=element('div','shop-featured-purchase');
+      purchase.append(pricing,choose);
+      body.append(name,purchase);
+    }else{
+      actions.append(choose,button('Ver detalles','shop-detail-button',()=>detail(product.id)));
+      body.append(name,pricing,actions);
+    }
     article.append(media,favorite,body);
     if(product.regularPrice)article.append(element('span','shop-offer-badge','Oferta'));
     return article;
@@ -127,7 +138,7 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
   function drawCategories() {
     const {categories,contenido}=getState();
     const hidden=new Set((contenido.editorial?.hiddenCategories||[]).map(categoryKey));
-    const featured=new Map(primaryCategories.filter(([id])=>!hidden.has(id)).map(category=>[category[0],category]));
+    const featured=new Map(primaryCategories.filter(([id])=>!hidden.has(id)));
     const chips=$('chips'), list=$('shopMoreList');
     chips.replaceChildren();
     list.replaceChildren();
@@ -136,17 +147,17 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
       const id=categoryKey(key);
       if(!hidden.has(id)&&!featured.has(id)&&!additional.has(id))additional.set(id,pretty(label));
     }
-    function categoryButton(id,label){
-      const node=button(label,'shop-category',()=>chooseCategory(id));
+    function categoryButton(id,label,round=false){
+      const node=button(label,round?'shop-category-round':'shop-category',()=>chooseCategory(id));
       node.dataset.category=id;
+      if(round)node.prepend(picture('assets/acceso-'+id+'.webp'));
       return node;
     }
-    for(const [id,label] of featured.values()){
-      chips.append(categoryButton(id,label));
+    for(const [id,label] of featured){
+      chips.append(categoryButton(id,label,true));
       list.append(categoryButton(id,label));
     }
     for(const [id,label] of additional){
-      if(!featured.size)chips.append(categoryButton(id,label));
       list.append(categoryButton(id,label));
     }
     list.append(button('Todos los productos','shop-category',()=>{hide('shopMore');allProducts();}));
@@ -200,10 +211,16 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
     if(video)node.append(button('Ver video','shop-text-button',()=>openVideos(video)));
     return node;
   }
-  function jump(id){showEditorial();$(id)?.scrollIntoView({behavior:scrollStyle(),block:'start'});}
+  function jump(id){
+    showEditorial();
+    const target=$(id);
+    target?.scrollIntoView({behavior:scrollStyle(),block:'start'});
+    if(target?.hasAttribute('tabindex'))target.focus({preventScroll:true});
+  }
   function drawEditorial() {
     const {offers,extra,products,contenido}=campaigns();
     const banner=[
+      {title:'Todo lo que necesitás',note:'en un solo lugar',image:'assets/portada-renova.webp',label:'Renová tu hogar',go:allProducts},
       {title:contenido.textos?.hero_titulo||'Tu casa, todos los días.',note:contenido.textos?.hero_subtitulo||'Descubrí la tienda de La Queña Hogar.',image:contenido.medios?.banner||'assets/portada-hogar.webp',label:'LA QUEÑA HOGAR',go:allProducts},
       ...extra.map(item=>{
         const linked=productIds(item.productIds,products);
@@ -211,12 +228,9 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
       }),
       ...offers.filter(o=>safeMedia(o.image||o.imagen)).slice(0,4).map(offer=>({title:String(offer.title||offer.name||offer.nombre),note:String(offer.description||offer.descripcion||''),image:offer.image||offer.imagen,label:'OFERTA',go:()=>jump('shopOffer'+offers.indexOf(offer))}))
     ];
-    if(banner.length===1 && getState().categories.length){
-      banner.push({title:'Elegí para tu hogar',note:'Explorá las categorías de la tienda.',image:'assets/referencia-ambiente.webp',label:'COMPRÁ POR CATEGORÍA',go:()=>jump('categorias')});
-    }
     track.replaceChildren();dots.replaceChildren();
     slides=banner.map((item,i)=>{
-      const cover=element('article','shop-slide');
+      const cover=element('article',i===0?'shop-slide shop-slide-feature':'shop-slide');
       const img=picture(item.image,'','shop-slide-image');if(i===0){img.loading='eager';img.fetchPriority='high';}
       const copy=element('div','shop-slide-copy');
       copy.append(element('div','shop-slide-label',item.label),element(i===0?'h1':'h2','',item.title));
@@ -243,6 +257,11 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
     const newer=productIds(contenido.editorial?.newProductIds,products);
     const recommended=productIds(contenido.editorial?.recommendedProductIds,products);
     const discounted=products.filter(product=>product.regularPrice);
+    const representative=['cocina','organizacion','decoracion'].map(category=>
+      products.find(product=>categoryKey(product.category)===category&&product.price!==null)).filter(Boolean);
+    const featured=[...new Set([...recommended,...representative,...products])].slice(0,3);
+    $('destacados').hidden=!featured.length;
+    $('shopFeatured').replaceChildren(...featured.map(product=>card(product,false,true)));
     const hasOffers=offers.length>0||discounted.length>0;
     $('ofertas').hidden=!hasOffers;
     document.querySelector('[data-shop-go="ofertas"]').hidden=!hasOffers;
@@ -318,12 +337,13 @@ export function createStorefront({ getState, variants, add, detail, selectCatego
   $('allCats').onclick=()=>show('shopMore');
   $('dockHome').onclick=home;
   $('dockFavorites').onclick=()=>{renderFavorites();show('shopFavorites');};
-  $('topContact').onclick=whatsapp;
-  for(const [dialog,dock] of [['shopFavorites','dockFavorites'],['vipDialog','dockVip'],['cart','openCart'],['checkout','openCart']]){
+  $('topContact').onclick=$('shopServiceContact').onclick=whatsapp;
+  const dockDialogs=[['shopMore','allCats'],['shopFavorites','dockFavorites'],['vipDialog','dockVip'],['cart','openCart'],['checkout','openCart']];
+  for(const [dialog,dock] of dockDialogs){
     const node=$(dialog);
     const observer=new MutationObserver(()=>{
       if(node.open)selectionTab(dock);
-      else if(!document.querySelector('#shopFavorites[open],#vipDialog[open],#cart[open],#checkout[open]'))selectionTab('dockHome');
+      else if(!dockDialogs.some(([id])=>$(id).open))selectionTab('dockHome');
     });
     observer.observe(node,{attributes:true,attributeFilter:['open']});
   }

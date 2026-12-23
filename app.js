@@ -1,6 +1,6 @@
 import { cargarTienda } from './integracion/control-adapter.js';
 import { contenidoLocal } from './catalogo-local.js';
-import {categoryKey,createStorefront,primaryCategories} from './hogar-tienda.js?v=37';
+import {categoryKey,createStorefront,primaryCategories} from './hogar-tienda.js?v=38';
 import {clearOrderRequest, hogarOrderAmount, hogarWhatsApp, registerHogarOrder} from './integracion/pedido-hogar.js';
 let products=[],categories=[],contenido=contenidoLocal,updatedAt=null,loaded=false;
 
@@ -63,7 +63,7 @@ const storefront=createStorefront({
  selectCategory:selectCategory,allProducts:showCatalog,home:goHome,showEditorial:()=>setFilter(''),
  whatsapp:()=>{const phone=storePhone();if(phone)window.open('https://wa.me/'+phone,'_blank','noopener,noreferrer');}
 });
-$('openCart').onclick=()=>{renderCart();open('cart')};
+$('topCart').onclick=$('openCart').onclick=()=>{renderCart();open('cart')};
 $('shopSearchForm').onsubmit=event=>{event.preventDefault();$('search').blur();goTo('productos');};
 $('search').oninput=event=>{
  const value=normalizeSearch(event.target.value.trim());
@@ -203,7 +203,9 @@ function change(id,variantId,delta){
  if(next<=0)cart=cart.filter(c=>c!==x);else x.qty=next;save();
 }
 function renderCart(){
- const count=cart.reduce((a,x)=>a+x.qty,0);$('count').textContent=count;$('count').hidden=count===0;$('openCart').setAttribute('aria-label',count?'Carrito · '+count+' unidades':'Carrito');
+ const count=cart.reduce((a,x)=>a+x.qty,0);
+ for(const id of ['count','topCount'])$(id).textContent=count;
+ for(const id of ['openCart','topCart'])$(id).setAttribute('aria-label',count?'Carrito · '+count+' unidades':'Carrito');
  const box=$('cartItems');box.replaceChildren();const summary=cartSummary();
  for(const {item:x,product:p,variant:v,price} of summary.lines){
   const row=document.createElement('div');row.className='cart-line';row.innerHTML=`<img alt=""><div><strong></strong><div class="lq31-cart-variant"></div><div class="price">${price}</div><div class="qty"><button aria-label="Quitar una unidad" class="minus">−</button><span>${x.qty}</span><button aria-label="Agregar una unidad" class="plus">+</button><button aria-label="Eliminar producto" class="remove">${ico('x')}</button></div></div>`;
@@ -445,8 +447,11 @@ function updateContact(){
  $('footerVipJoin').href=groupRequest();
  social.replaceChildren();
  const logo=document.querySelector('.shop-brand img');
- logo.onerror=()=>{logo.onerror=null;logo.src='assets/logo-mark.webp';};
- logo.src=contenido.medios?.logo||'assets/logo-mark.webp';
+ const brandLogo='assets/logo-quena-online.webp';
+ const previousLogo='https://rcmsavzhaapyjxnenjlf.supabase.co/storage/v1/object/public/lq-product-images/hogar/b20894be-2fbb-4866-b91f-8f983c9b3fd8.jpg';
+ const publishedLogo=contenido.medios?.logo;
+ logo.onerror=()=>{logo.onerror=null;logo.src=brandLogo;};
+ logo.src=publishedLogo&&publishedLogo!==previousLogo&&publishedLogo!=='assets/logo-mark.webp'?publishedLogo:brandLogo;
  $('topContact').hidden=!storePhone();
  $('topContact').setAttribute('aria-label','Consultar por WhatsApp');
  for(const [network,symbol] of Object.entries(networks)){
@@ -512,7 +517,7 @@ async function refreshCatalog(first=false){
   ({products,categories,contenido,updatedAt}=data);
   loaded=true;
   document.body.classList.remove('shop-loading');
-  if(cat&&!categories.some(([id])=>id===cat))cat='';
+  if(cat&&!primaryCategories.some(([id])=>id===cat)&&!categories.some(([id])=>categoryKey(id)===cat))cat='';
   cart=prior.flatMap(line=>{
    const product=products.find(p=>p.id===line.id);
    const variant=product&&cartVariant(line,product);

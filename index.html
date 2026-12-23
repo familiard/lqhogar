@@ -6,39 +6,52 @@
   <meta name="theme-color" content="#fffaf3">
   <meta name="description" content="La Queña Hogar. Explorá los artículos publicados para tu casa y registrá tu pedido en Puerto Deseado.">
   <title>La Queña Hogar | Tienda online</title>
-  <link rel="icon" href="assets/favicon-hogar.png">
+  <link rel="icon" href="assets/logo-quena-online.webp" type="image/webp">
   <link rel="apple-touch-icon" href="assets/pwa-icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css?v=31">
   <link rel="stylesheet" href="lq-vip-v14.css?v=14">
   <link rel="stylesheet" href="ruta-compra.css?v=3">
   <link rel="stylesheet" href="hogar-tienda.css?v=37">
+  <link rel="stylesheet" href="hogar-portada-online.css?v=1">
 </head>
 <body class="hogar-tienda">
 <a class="skip-link" href="#productos">Ir al catálogo</a>
 <header class="shop-header" id="inicio">
   <div class="shop-wrap shop-brand-row">
-    <a class="shop-brand" href="#inicio" aria-label="La Queña Hogar, inicio"><img src="assets/logo-mark.webp" alt="" width="40" height="40"><span>LA QUEÑA <strong>HOGAR</strong></span></a>
-    <span class="shop-place"><svg aria-hidden="true"><use href="assets/icons.svg#map-pin"></use></svg> Puerto Deseado</span>
+    <a class="shop-brand" href="#inicio" aria-label="La Queña Hogar, inicio"><img src="assets/logo-quena-online.webp" alt="La Queña · Artículos del hogar" width="336" height="336"></a>
+    <div class="shop-place"><svg aria-hidden="true"><use href="assets/icons.svg?v=2#map-pin"></use></svg><div><strong>Puerto Deseado<br>Santa Cruz</strong><em>Solo venta online</em></div></div>
+    <button type="button" id="topCart" class="shop-icon shop-header-cart" aria-label="Carrito"><svg aria-hidden="true"><use href="assets/icons.svg?v=2#cart"></use></svg><b id="topCount" aria-hidden="true">0</b></button>
   </div>
   <div class="shop-wrap shop-search-row">
-    <button type="button" class="shop-icon" id="menuToggle" aria-label="Abrir menú"><svg aria-hidden="true"><use href="assets/icons.svg#menu"></use></svg></button>
     <form class="shop-search" id="shopSearchForm" role="search">
-      <input id="search" type="search" placeholder="¿Qué estás buscando?" aria-label="Buscar productos" autocomplete="off">
-      <button type="submit" aria-label="Buscar"><svg aria-hidden="true"><use href="assets/icons.svg#search"></use></svg></button>
+      <button type="submit" aria-label="Buscar"><svg aria-hidden="true"><use href="assets/icons.svg?v=2#search"></use></svg></button>
+      <input id="search" type="search" placeholder="Buscar productos..." aria-label="Buscar productos" autocomplete="off">
     </form>
     <button type="button" class="shop-icon shop-contact" id="topContact" aria-label="Consultar por WhatsApp"><img src="assets/whatsapp-logo.svg" alt="" width="25" height="25"></button>
   </div>
-  <div class="shop-wrap shop-stories" id="shopStories" aria-label="Novedades e ideas"></div>
 </header>
 <main class="shop-wrap shop-main" id="shopMain">
+  <section id="categorias" class="shop-section" aria-label="Comprar por categoría" hidden>
+    <nav id="chips" class="shop-category-rounds" aria-label="Categorías principales"></nav>
+  </section>
   <section id="banner" class="shop-banner" aria-label="Campañas y novedades" aria-roledescription="carrusel">
     <div class="shop-banners" id="shopBanners" tabindex="0"></div>
     <div class="shop-slide-controls" id="shopSlideControls"></div>
   </section>
-  <section id="categorias" class="shop-section" aria-labelledby="shopCategoryTitle" hidden>
-    <div class="shop-heading"><h2 id="shopCategoryTitle">Comprar por categoría</h2><button type="button" class="shop-text-button" id="allCats" aria-label="Ver todas las categorías">Ver todas</button></div>
-    <nav class="shop-category-flow" id="chips" aria-label="Categorías principales"></nav>
+  <section class="shop-services" aria-label="Información de compra">
+    <button type="button" data-shop-go="como-comprar"><svg aria-hidden="true"><use href="assets/icons.svg?v=2#shield-check"></use></svg>Compra segura</button>
+    <button type="button" data-shop-go="shopShipping"><svg aria-hidden="true"><use href="assets/icons.svg?v=2#truck"></use></svg>Envíos o retiros coordinados</button>
+    <button type="button" data-shop-go="shopPayments"><svg aria-hidden="true"><use href="assets/icons.svg?v=2#credit-card"></use></svg>Medios de pago</button>
+    <button type="button" id="shopServiceContact"><svg aria-hidden="true"><use href="assets/icons.svg?v=2#headset"></use></svg>Atención personalizada</button>
+  </section>
+  <section id="destacados" class="shop-section" aria-labelledby="shopFeaturedTitle" hidden>
+    <div class="shop-heading"><h2 id="shopFeaturedTitle">Productos destacados</h2><button type="button" class="shop-text-button" data-shop-go="productos">Ver todos <span aria-hidden="true">›</span></button></div>
+    <div id="shopFeatured" class="shop-products"></div>
+  </section>
+  <section class="shop-section shop-story-section" aria-label="Historias">
+    <div class="shop-heading"><h2>Historias</h2></div>
+    <div class="shop-stories" id="shopStories" aria-label="Novedades e ideas"></div>
   </section>
   <section id="ofertas" class="shop-section" hidden><div class="shop-heading"><h2>Ofertas especiales</h2></div><div id="lq-offer-types" class="shop-offers"></div><div id="shopDiscounts" class="shop-products" hidden></div></section>
   <section id="productos" class="shop-section shop-catalog" aria-labelledby="catalogTitle">
@@ -52,13 +65,13 @@
 </main>
 <footer id="contacto" class="shop-footer">
   <div class="shop-wrap shop-order-info">
-    <article><svg aria-hidden="true"><use href="assets/icons.svg#map-pin"></use></svg><div><h2>Envíos</h2><p>Retiro o entrega a coordinar</p></div></article>
-    <article><svg aria-hidden="true"><use href="assets/icons.svg#credit-card"></use></svg><div><h2>Pagos</h2><p>Transferencia o efectivo</p></div></article>
+    <article id="shopShipping" tabindex="-1"><svg aria-hidden="true"><use href="assets/icons.svg#map-pin"></use></svg><div><h2>Envíos</h2><p>Retiro o entrega a coordinar</p></div></article>
+    <article id="shopPayments" tabindex="-1"><svg aria-hidden="true"><use href="assets/icons.svg#credit-card"></use></svg><div><h2>Pagos</h2><p>Transferencia o efectivo</p></div></article>
     <article><img src="assets/whatsapp-logo.svg" alt="" width="25" height="25"><div><h2>Grupo VIP de WhatsApp</h2><a id="footerVipJoin" class="shop-text-button" target="_blank" rel="noopener noreferrer">Pedí la invitación</a></div></article>
   </div>
   <div class="shop-wrap shop-footer-help"><details class="shop-help" id="como-comprar"><summary>Cómo comprar</summary><p>Agregá tus productos al carrito, completá tus datos y elegí retiro o envío. Registrá el pedido y continuá por WhatsApp para coordinar con la tienda.</p></details></div>
   <div class="shop-wrap shop-footer-inner">
-    <div><strong>LA QUEÑA HOGAR</strong><p>Puerto Deseado, Santa Cruz</p><button id="privacy" type="button" class="shop-text-button">Privacidad</button></div>
+    <div><strong>LA QUEÑA HOGAR</strong><p>Puerto Deseado, Santa Cruz</p><button id="menuToggle" type="button" class="shop-text-button">Menú</button><button id="privacy" type="button" class="shop-text-button">Privacidad</button></div>
     <div class="shop-network"><a href="https://lqropa.netlify.app/">La Queña Ropa Infantil <svg aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a><a href="https://lqmayor.netlify.app/">La Queña Mayorista <svg aria-hidden="true"><use href="assets/icons.svg#arrow-up-right"></use></svg></a></div>
     <div class="lq-social-links" id="lq-social-links"></div>
     <p id="shopEmail" hidden>Correo comercial <a id="storeEmail"></a></p>
@@ -67,9 +80,10 @@
 <nav class="shop-dock" aria-label="Navegación principal">
   <div class="shop-dock-grid">
     <button type="button" id="dockHome" aria-current="page"><span><svg aria-hidden="true"><use href="assets/icons.svg#house"></use></svg></span>Inicio</button>
-    <button type="button" id="dockVip"><span><svg aria-hidden="true"><use href="assets/icons.svg#crown"></use></svg></span>Acceso VIP</button>
-    <button type="button" id="openCart" aria-label="Carrito"><span><svg aria-hidden="true"><use href="assets/icons.svg#cart"></use></svg><b id="count" hidden>0</b></span>Carrito</button>
-    <button type="button" id="dockFavorites"><span><svg aria-hidden="true"><use href="assets/icons.svg#heart"></use></svg></span>Favoritos</button>
+    <button type="button" id="allCats"><span><svg aria-hidden="true"><use href="assets/icons.svg?v=2#grid"></use></svg></span>Categorías</button>
+    <button type="button" id="openCart" aria-label="Carrito"><span><svg aria-hidden="true"><use href="assets/icons.svg#cart"></use></svg><b id="count" aria-hidden="true">0</b></span>Carrito</button>
+    <button type="button" id="dockFavorites"><span><svg aria-hidden="true"><use href="assets/icons.svg?v=2#heart"></use></svg></span>Favoritos</button>
+    <button type="button" id="dockVip"><span><svg aria-hidden="true"><use href="assets/icons.svg?v=2#user"></use></svg></span>Mi cuenta</button>
   </div>
 </nav>
 <dialog class="dialog narrow shop-sheet" id="shopMenu" aria-labelledby="shopMenuTitle"><div class="modal-head"><h2 id="shopMenuTitle">Menú</h2><button type="button" class="close" data-close="shopMenu" aria-label="Cerrar">×</button></div>
@@ -102,7 +116,7 @@
 <dialog class="dialog shop-sheet" id="shopFavorites" aria-labelledby="shopFavoriteTitle"><div class="modal-head"><h2 id="shopFavoriteTitle">Favoritos</h2><button type="button" class="close" data-close="shopFavorites" aria-label="Cerrar">×</button></div><div class="shop-products shop-dialog-grid" id="shopFavoritesGrid"></div><p class="shop-empty" id="shopFavoritesEmpty">Guardá los productos que te gusten tocando el corazón.</p></dialog>
 <dialog class="dialog shop-sheet" id="shopVideo" aria-labelledby="shopVideoTitle"><div class="modal-head"><h2 id="shopVideoTitle">Videos</h2><button type="button" class="close" data-close="shopVideo" aria-label="Cerrar">×</button></div><div class="shop-videos" id="shopVideoGrid"></div><p class="shop-empty" id="shopVideoEmpty">Todavía no hay videos publicados.</p></dialog>
 <dialog class="dialog shop-sheet shop-zoom" id="shopZoom" aria-label="Foto ampliada"><button type="button" class="close" data-close="shopZoom" aria-label="Cerrar">×</button><img id="shopZoomImage" alt=""></dialog>
-<dialog aria-label="Acceso VIP" class="dialog narrow" id="vipDialog"><div class="modal-head"><h2>Acceso VIP</h2><button aria-label="Cerrar" class="close" data-close="vipDialog">×</button></div><div class="vip-hero-copy"><span class="vip-kicker">CLIENTES VIP</span><h3>Comprá más rápido y recibí beneficios especiales</h3><p class="hint">Guardá tus datos en este dispositivo para completar tus compras más fácil y acceder a una experiencia más personalizada.</p></div><div hidden="" id="lq-vip-welcome" role="status"></div><section class="vip-panel" hidden="" id="vipPanel"><div class="vip-card vip-card-main"><div class="vip-member-head"><span class="vip-member-mark" aria-hidden="true">VIP</span><span class="vip-member-caption">ACCESO PREFERENCIAL</span></div><strong id="vipGreeting">¡Bienvenida!</strong><p>Ya tenés tu acceso VIP activo en este dispositivo.</p></div><div class="vip-quick-actions" aria-label="Accesos VIP">
+<dialog aria-label="Mi cuenta" class="dialog narrow" id="vipDialog"><div class="modal-head"><h2>Mi cuenta</h2><button aria-label="Cerrar" class="close" data-close="vipDialog">×</button></div><div class="vip-hero-copy"><span class="vip-kicker">CLIENTES VIP</span><h3>Comprá más rápido y recibí beneficios especiales</h3><p class="hint">Guardá tus datos en este dispositivo para completar tus compras más fácil y acceder a una experiencia más personalizada.</p></div><div hidden="" id="lq-vip-welcome" role="status"></div><section class="vip-panel" hidden="" id="vipPanel"><div class="vip-card vip-card-main"><div class="vip-member-head"><span class="vip-member-mark" aria-hidden="true">VIP</span><span class="vip-member-caption">ACCESO PREFERENCIAL</span></div><strong id="vipGreeting">¡Bienvenida!</strong><p>Ya tenés tu acceso VIP activo en este dispositivo.</p></div><div class="vip-quick-actions" aria-label="Accesos VIP">
 <button class="vip-quick" id="vipMyOrders" type="button"><svg aria-hidden="true"><use href="assets/icons.svg#shopping-bag"></use></svg><span>Mis pedidos</span></button>
 <button class="vip-quick" id="vipNewOrder" type="button"><svg aria-hidden="true"><use href="assets/icons.svg#plus"></use></svg><span>Nuevo pedido</span></button>
 </div>
@@ -148,7 +162,7 @@
 <noscript><p>Activá JavaScript para consultar el catálogo y registrar pedidos.</p></noscript>
 <script src="lq-public-config.js"></script>
 <script src="lq-published.js"></script>
-<script type="module" src="app.js?v=36"></script>
+<script type="module" src="app.js?v=37"></script>
 <script defer src="pwa-install.js?v=31"></script>
 </body>
 </html>
